@@ -122,14 +122,14 @@ function home(){
   let h=`<section class="hero"><svg class="pat" width="100%" height="100%" aria-hidden="true"><defs><pattern id="pp" width="44" height="44" patternUnits="userSpaceOnUse"><g fill="none" stroke="#FDA715" stroke-width="1"><rect x="13" y="13" width="18" height="18"/><rect x="13" y="13" width="18" height="18" transform="rotate(45 22 22)"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#pp)"/></svg>
   <div class="txt"><h1>النـاصـر<span>في اللغة العربية</span></h1>
   <div class="sub"><span class="pill f">بنك الأسئلة</span><span class="pill">الفصل الأول</span><span class="pill">توجيهي 2010</span></div>
-  <div class="who">إعداد <b>الأستاذ محمد الخصاونة</b><br>اختر درسًا وابدأ الإجابة؛ إن أخطأت يظهر لك الحلّ الصحيح وتوضيحه.</div></div>
+  <div class="who">إعداد <b>الأستاذ محمد الخصاونة</b><br>اختر درسًا وابدأ الإجابة؛ إن أخطأت يظهر لك الحلّ الصحيح وتوضيحه. يُحفَظ تقدّمك تلقائيًا على جهازك، فتكمل من حيث توقّفت.</div></div>
   <div class="ph"><div class="arch"></div><img src="teacher.webp" alt="الأستاذ محمد الخصاونة"></div></section>`;
   for(const sec of ['النصوص','القواعد']){
     h+=`<div class="sec">${STAR}<h2>${sec}</h2><span class="ln"></span></div><div class="grid">`;
     DATA.forEach((d,i)=>{ if(d.s!==sec)return;
       const p=prog(i), n=d.q.length, done=Object.keys(p).length, ok=Object.values(p).filter(v=>v===true||v==='ok').length;
       const isExt=d.q.every(q=>q.k==='ext');
-      h+=`<a class="card" href="#/L/${i}"><div class="t">${rich(d.l)}</div><div class="m"><span>${n} ${isExt?(n>10?'':'نماذج'):'سؤالًا'}</span><span>${done?`أجبت ${done}${isExt?'':' · صحيح '+ok}`:'ابدأ'}</span></div><div class="bar"><i style="width:${Math.round(done/n*100)}%"></i></div></a>`;});
+      const nx=d.q.findIndex(q=>p[q.n]===undefined); h+=`<a class="card" href="#/L/${i}/${(nx<0?0:nx)+1}"><div class="t">${rich(d.l)}</div><div class="m"><span>${n} ${isExt?(n>10?'':'نماذج'):'سؤالًا'}</span><span>${done?(done>=n?'مكتمل ✓':`أكمل من ${d.q[nx].n} ←`):'ابدأ'}${done&&!isExt?` · صحيح ${ok}/${done}`:''}</span></div><div class="bar"><i style="width:${Math.round(done/n*100)}%"></i></div></a>`;});
     h+='</div>';
   }
   document.getElementById('app').innerHTML=h; scrollTo(0,0);
