@@ -220,7 +220,7 @@ function loginView(msg){
 function doLogin(e){e.preventDefault();const u=$('lu').value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),p=$('lp').value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   $('le').textContent='جارٍ الدخول…';
   auth.signInWithEmailAndPassword('s'+u+DOM,PWP+p).catch(()=>{$('le').textContent='اسم المستخدم أو كلمة السرّ غير صحيحة.'})}
-function teacherLogin(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$('le').textContent='تعذّر الدخول: '+(e.message||'')})}
+function teacherLogin(){const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});auth.signInWithPopup(g).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){auth.signInWithRedirect(g)}else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){$('le').textContent='تعذّر دخول المعلّم، حاول مرة أخرى.'}})}
 function logout(){auth.signOut()}
 let booted=false;
 function boot(){
