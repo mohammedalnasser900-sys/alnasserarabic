@@ -320,6 +320,18 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--panel);font-size:
 .sheet-foot{border-top:2px solid #0f1c3f;padding:8px 22px;font-size:11px;color:#6b6457;display:flex;justify-content:space-between}
 .page-break{break-before:page}
 
+/* خط الامتحانات العربية (Amiri) لنص الأسئلة وخياراتها وتوضيحها: الحركات أوضح */
+.q-text,.choice,.explain,.feedback,.pm,.tk,.sheet-item,.sheet-opts,.sheet-x,.review-item,.qitem .body,.tstats .bars{font-family:Amiri,serif}
+.q-text{font-size:22px;font-weight:700;line-height:2}
+.choice{font-size:19px;font-weight:400;line-height:1.9}
+.choice .letter{font-family:Cairo,Tahoma,sans-serif;font-size:15px}
+.explain{font-size:18px;font-weight:400;line-height:1.95}
+.explain h3{font-family:Cairo,Tahoma,sans-serif}
+.feedback{font-size:18px}
+.sheet-item .st{font-size:17px;font-weight:700}.sheet-opts{font-size:16px}.sheet-item .st .n{font-family:Cairo,Tahoma,sans-serif}
+.review-item h4{font-family:Cairo,Tahoma,sans-serif}
+@media(max-width:650px){.q-text{font-size:20px}.choice{font-size:18px}.explain{font-size:17px}}
+
 @media print{
  @page{size:A4;margin:12mm}
  body{background:#fff!important}
