@@ -10,8 +10,8 @@ const CFG={
 };
 const LET=['أ','ب','ج','د','هـ','و'];
 const UNITS=[
-  {s:'النصوص',num:'الوحدة الأولى',title:'النصوص',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 40h18" stroke="#0f1c3f"/><path d="M9 34h10" stroke="#0f1c3f"/><path d="M40 7c-11 1-19 8-22 19l-2 8 7-3c10-4 15-12 17-24z" stroke="#0f1c3f"/><path class="unit-curve" d="M16 34l14-17M24 22h7" style="stroke:var(--orange)"/><circle cx="32" cy="40" r="2.6" fill="#2a6df0" stroke="none"/></svg>'},
-  {s:'القواعد',num:'الوحدة الثانية',title:'القواعد',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="6" width="14" height="9" rx="2" stroke="#0f1c3f"/><rect x="5" y="31" width="14" height="9" rx="2" stroke="#0f1c3f"/><rect x="29" y="31" width="14" height="9" rx="2" stroke="#0f1c3f"/><path class="unit-curve" d="M24 15v6M12 31v-5h24v5" style="stroke:var(--orange)"/><circle cx="24" cy="24" r="2.6" fill="#2a6df0" stroke="none"/></svg>'}
+  {s:'النصوص',title:'النصوص',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 40h18" stroke="#0f1c3f"/><path d="M9 34h10" stroke="#0f1c3f"/><path d="M40 7c-11 1-19 8-22 19l-2 8 7-3c10-4 15-12 17-24z" stroke="#0f1c3f"/><path class="unit-curve" d="M16 34l14-17M24 22h7" style="stroke:var(--orange)"/><circle cx="32" cy="40" r="2.6" fill="#2a6df0" stroke="none"/></svg>'},
+  {s:'القواعد',title:'القواعد',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="6" width="14" height="9" rx="2" stroke="#0f1c3f"/><rect x="5" y="31" width="14" height="9" rx="2" stroke="#0f1c3f"/><rect x="29" y="31" width="14" height="9" rx="2" stroke="#0f1c3f"/><path class="unit-curve" d="M24 15v6M12 31v-5h24v5" style="stroke:var(--orange)"/><circle cx="24" cy="24" r="2.6" fill="#2a6df0" stroke="none"/></svg>'}
 ];
 let DATA=[], QIDX={};
 const $=id=>document.getElementById(id);
@@ -112,7 +112,7 @@ function home(){
     const n=ls.reduce((a,[d])=>a+d.q.length,0), done=ls.reduce((a,[d,i])=>a+Object.keys(prog(i)).length,0);
     const names=ls.map(([d])=>rich(d.l));
     const half=Math.ceil(names.length/2);
-    h+=`<a class="unit-card" href="#/u/${ui}"><div class="unit-top"><span class="unit-number">${u.num}</span><span class="unit-icon">${u.icon}</span></div>
+    h+=`<a class="unit-card" href="#/u/${ui}"><div class="unit-top"><span class="unit-icon">${u.icon}</span></div>
       <h2>${u.title}</h2><p>${names.slice(0,half).join(' · ')}</p><p>${names.slice(half).join(' · ')}</p>
       ${done?`<div class="unit-bar"><i style="width:${Math.round(done/n*100)}%"></i></div>`:''}
       <div class="unit-card-bottom"><span>${lessonCount(ls.length)} · ${qCount(n)}${done?` · أجبت عن ${done}`:''}</span><strong>${done?'أكمل التدريب':'ابدأ التدريب'}</strong></div></a>`;
@@ -212,7 +212,7 @@ function toggleBasket(id){let b=basket();b=b.includes(id)?b.filter(x=>x!==id):b.
 /* ===== اختيار الدروس (مشترك) ===== */
 function lessonPicker(name,sel,onlyMcq){
   return UNITS.map((u,ui)=>{const L=unitLessons(ui).filter(i=>!onlyMcq||mcqOf(i).length);if(!L.length)return '';
-    return `<div class="group-h"><span>${u.num}: ${u.title}</span><button type="button" class="btn sm ghost" onclick="this.closest('.group-wrap').querySelectorAll('input').forEach(c=>c.checked=!this.dataset.on);this.dataset.on=this.dataset.on?'':'1'">تحديد الكل</button></div>
+    return `<div class="group-h"><span>${u.title}</span><button type="button" class="btn sm ghost" onclick="this.closest('.group-wrap').querySelectorAll('input').forEach(c=>c.checked=!this.dataset.on);this.dataset.on=this.dataset.on?'':'1'">تحديد الكل</button></div>
     <div class="checks">${L.map(i=>{const n=onlyMcq?mcqOf(i).length:DATA[i].q.length;return `<label><input type="checkbox" name="${name}" value="${i}" ${sel.includes(i)?'checked':''}> ${rich(DATA[i].l)} <span class="small muted">(${n})</span></label>`}).join('')}</div>`}).map(x=>x?`<div class="group-wrap">${x}</div>`:'').join('');
 }
 function checkedLessons(name){return [...document.querySelectorAll(`input[name=${name}]:checked`)].map(c=>+c.value)}
