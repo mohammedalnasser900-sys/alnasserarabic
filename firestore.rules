@@ -16,6 +16,11 @@ service cloud.firestore {
       allow read, write: if admin() || (me(n) && active(n));
     }
 
+    // تقدّم الضيوف (حساب مجهول لكل جهاز)
+    match /guests/{uid} {
+      allow read, write: if admin() || (request.auth != null && request.auth.uid == uid);
+    }
+
     // امتحانات المعلم
     match /exams/{id} {
       allow read: if admin() || resource.data.status == 'published';

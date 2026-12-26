@@ -41,7 +41,8 @@ if(CFG.instagram){const a=$('socialLink');a.hidden=false;a.href='https://www.ins
 
 /* ===== التقدّم (محلي، أو في الحساب عند الدخول) ===== */
 let PROG={p:store.get('nasser-local-p',{}),w:store.get('nasser-local-w',{})};
-let onProgSave=null; // يضبطه cloud.js للحسابات
+let onProgSave=null; // يضبطه cloud.js للحسابات والضيوف
+let onSelfSave=null;
 function prog(i){return PROG.p['l'+i]||{}}
 function saveProg(i){if(onProgSave){onProgSave(i)}else{store.set('nasser-local-p',PROG.p);store.set('nasser-local-w',PROG.w)}}
 function lessonStats(i,p){const d=DATA[i];let dn=0,o=0;d.q.forEach(q=>{const v=p[q.n];if(v===undefined)return;dn++;if(v===true||v==='ok')o++});return {d:dn,o,ext:d.q.every(q=>q.k==='ext')}}
@@ -244,7 +245,7 @@ route(/^#\/self(?:\?.*)?$/,()=>{
   $('scount').oninput=()=>{$('sdur').value=Math.max(1,Math.min(360,+$('scount').value||1))};
   scrollTo(0,0);
 });
-function selfHistory(){const hs=store.get('nasser-self-hist',[]);if(!hs.length)return '';
+function selfHistory(){const hs=PROG.self||store.get('nasser-self-hist',[]);if(!hs.length)return '';
   return `<section class="card"><h2 style="font-size:22px">امتحاناتك السابقة</h2><div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><tr><th>التاريخ</th><th>الدروس</th><th>العلامة</th></tr>${hs.slice(0,15).map(x=>`<tr><td>${new Date(x.at).toLocaleString('ar-JO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="r">${esc(x.lessons)}</td><td><b>${x.ok} / ${x.total}</b></td></tr>`).join('')}</table></div></section>`}
 function startSelf(fromIds){
   let ids;
@@ -269,7 +270,9 @@ function runSelf(s){
 }
 function selfResult(s){
   const qsx=s.ids.map(id=>({id,...bankQ(id)}));const g=gradeList(qsx,s.ans,q=>q.a);
-  const hs=store.get('nasser-self-hist',[]);hs.unshift({at:Date.now(),ok:g.ok,total:g.total,lessons:s.lessons});store.set('nasser-self-hist',hs.slice(0,30));
+  const rec={at:Date.now(),ok:g.ok,total:g.total,lessons:s.lessons};
+  const hs=store.get('nasser-self-hist',[]);hs.unshift(rec);store.set('nasser-self-hist',hs.slice(0,30));
+  if(PROG.self){PROG.self.unshift(rec);PROG.self=PROG.self.slice(0,30)}if(onSelfSave)onSelfSave();
   store.del('nasser-self');
   const wrong=g.rows.filter(r=>!r.good).map(r=>r.q.id);
   app().innerHTML=`<div class="score-card"><div class="big">${g.ok} / ${g.total}</div><p>${Math.round(g.ok/g.total*100)}% · ${esc(s.lessons)}</p></div>

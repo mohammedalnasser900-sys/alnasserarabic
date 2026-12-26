@@ -24,12 +24,21 @@ function cloudProgSave(i){const u=USER&&USER.num;if(!u)return;clearTimeout(saveT
   db.collection('students').doc(u).update({['stats.l'+i]:{d:s.d,o:s.o},total:totals(),lastSeen:TS()}).catch(console.error);
 },800)}
 
+function statsAll(){const o={};DATA.forEach((L,i)=>{const s=lessonStats(i,PROG.p['l'+i]||{});if(s.d)o['l'+i]={d:s.d,o:s.o}});return o}
+function guestProgSave(i){store.set('nasser-local-p',PROG.p);store.set('nasser-local-w',PROG.w);const uid=USER&&USER.kind==='anon'&&USER.uid;if(!uid)return;clearTimeout(saveT[i]);saveT[i]=setTimeout(()=>{
+  const s=lessonStats(i,PROG.p['l'+i]||{});
+  db.collection('guests').doc(uid).update({['p.l'+i]:PROG.p['l'+i]||{},w:PROG.w,['stats.l'+i]:{d:s.d,o:s.o},total:totals(),lastSeen:TS()}).catch(console.error);
+},800)}
+function cloudSelfSave(){const self=(PROG.self||[]).slice(0,30);
+  if(USER&&USER.kind==='student')db.collection('progress').doc(USER.num).update({self,lastSeen:TS()}).catch(console.error);
+  else if(USER&&USER.kind==='anon')db.collection('guests').doc(USER.uid).update({self,lastSeen:TS()}).catch(console.error)}
+
 /* ===== الرأس ===== */
 function drawWho(){
   const w=$('who');
   if(USER&&USER.kind==='teacher')w.innerHTML=`<b>المعلم</b><a href="#/teacher">بوابة المعلم</a><button onclick="logout()">خروج</button>`;
   else if(USER&&USER.kind==='student')w.innerHTML=`<b>${esc(USER.name?USER.name+' · ':'')}${USER.num}</b><button onclick="logout()">خروج</button>`;
-  else if(store.get('nasser-guest',false))w.innerHTML=`<b>ضيف</b><a href="#/login">تسجيل الدخول</a>`;
+  else if((USER&&USER.kind==='anon')||store.get('nasser-guest',false))w.innerHTML=`<b>ضيف${USER&&USER.name?' · '+esc(USER.name):''}</b><a href="#/login">تسجيل الدخول</a>`;
   else w.innerHTML='';
 }
 function logout(){store.del('nasser-guest');auth.signOut().then(()=>{if(location.hash==='#/')render();else location.hash='#/'})}
@@ -40,7 +49,7 @@ function cloudBoot(done){
   onProgSave=null;
   if(!FB_OK){drawWho();done();return}
   auth.onAuthStateChanged(async user=>{
-    const prev=USER&&USER.kind;USER=null;onProgSave=null;
+    const prev=USER&&USER.kind;USER=null;onProgSave=null;onSelfSave=null;
     PROG={p:store.get('nasser-local-p',{}),w:store.get('nasser-local-w',{})};
     if(user){
       const em=user.email||'';
@@ -50,12 +59,20 @@ function cloudBoot(done){
         try{const st=await db.collection('students').doc(u).get();
           if(!st.exists||!st.data().active){await auth.signOut();loginMsg='هذا الحساب موقوف. راجع المعلم.';return}
           const pr=await db.collection('progress').doc(u).get();const d=pr.exists?pr.data():{};
-          PROG={p:d.p||{},w:d.w||{}};USER={kind:'student',uid:user.uid,num:u,name:st.data().name||''};onProgSave=cloudProgSave;
+          PROG={p:d.p||{},w:d.w||{},self:d.self||[]};USER={kind:'student',uid:user.uid,num:u,name:st.data().name||''};onProgSave=cloudProgSave;onSelfSave=cloudSelfSave;
           db.collection('students').doc(u).update({lastSeen:TS()}).catch(()=>{});
         }catch(e){console.error(e);await auth.signOut();loginMsg='تعذّر تحميل حسابك، حاول مرة أخرى.';return}
-      }else if(user.isAnonymous)USER={kind:'anon',uid:user.uid};
+      }else if(user.isAnonymous){
+        USER={kind:'anon',uid:user.uid,name:store.get('nasser-guest-name','')};
+        try{const ref=db.collection('guests').doc(user.uid);const g=await ref.get();
+          if(g.exists){const d=g.data();PROG={p:d.p||{},w:d.w||{},self:d.self||[]};USER.name=d.name||USER.name;ref.update({lastSeen:TS()}).catch(()=>{})}
+          else{PROG.self=store.get('nasser-self-hist',[]);await ref.set({name:USER.name,created:TS(),lastSeen:TS(),p:PROG.p,w:PROG.w,self:PROG.self,stats:statsAll(),total:totals()})}
+          onProgSave=guestProgSave;onSelfSave=cloudSelfSave;
+        }catch(e){console.error(e)}
+      }
       else{await auth.signOut();loginMsg='هذا الحساب غير مسموح.';return}
     }
+    if(!user&&store.get('nasser-guest',false)){auth.signInAnonymously().catch(console.error)}
     drawWho();
     const k=USER&&USER.kind;
     if(firstAuth){firstAuth=false;done();return}
@@ -71,7 +88,7 @@ function cloudBoot(done){
 
 /* ===== بوابة الدخول: تسجيل الدخول أو الدخول كضيف ===== */
 function needGate(h){
-  if(USER&&(USER.kind==='student'||USER.kind==='teacher'))return false;
+  if(USER&&(USER.kind==='student'||USER.kind==='teacher'||USER.kind==='anon'))return false;
   if(store.get('nasser-guest',false))return false;
   return !/^#\/(teacher|login)/.test(h);
 }
@@ -83,12 +100,17 @@ function gateView(h){
   <div class="field"><label>كلمة المرور</label><input type="password" id="lp" inputmode="numeric" autocomplete="current-password" required dir="ltr" style="text-align:center"></div>
   <button class="btn primary">تسجيل الدخول</button><div class="err" id="le">${esc(loginMsg)}</div></form>
   <div class="gate-or"><span>أو</span></div>
-  <button class="btn" style="width:100%" onclick="enterGuest()">الدخول كضيف</button>
-  <p class="small muted" style="margin:10px 0 0;text-align:center">الضيف يتدرّب ويدخل الامتحانات، ويُحفظ تقدّمه على هذا الجهاز فقط.</p>
+  <div class="field" style="margin-bottom:10px"><label>اسمك <small>(اختياري، ليعرفك المعلم)</small></label><input type="text" id="gname" autocomplete="name"></div>
+  <button class="btn" style="width:100%" id="gbtn" onclick="enterGuest()">الدخول كضيف</button>
+  <p class="small muted" style="margin:10px 0 0;text-align:center">يُحفظ تقدّم الضيف ونتائجه، ويكمل من نفس الجهاز والمتصفح.</p>
   <p class="small muted" style="margin:14px 0 0;text-align:center">أنت المعلم؟ <a href="#/teacher">بوابة المعلم</a></p></section>`;
   loginMsg='';scrollTo(0,0);setTimeout(()=>{const u=$('lu');if(u&&innerWidth>700)u.focus()},50);
 }
-function enterGuest(){store.set('nasser-guest',true);drawWho();const n=gateNext;gateNext='#/';if(location.hash===n)render();else location.hash=n}
+async function enterGuest(){const nm=($('gname')&&$('gname').value.trim())||'';store.set('nasser-guest-name',nm);store.set('nasser-guest',true);
+  const b=$('gbtn');if(b){b.disabled=true;b.textContent='جارٍ الدخول…'}
+  const n=gateNext;gateNext='#/';
+  try{if(FB_OK&&!auth.currentUser)await auth.signInAnonymously();else if(FB_OK&&auth.currentUser&&auth.currentUser.isAnonymous&&nm){await db.collection('guests').doc(auth.currentUser.uid).set({name:nm},{merge:true});if(USER)USER.name=nm}}catch(e){console.error(e)}
+  drawWho();if(location.hash===n)render();else location.hash=n}
 
 /* ===== دخول الطلاب ===== */
 let loginMsg='';
@@ -217,7 +239,7 @@ function teacherGate(){
   <section class="card login-card"><div class="modal-head"><h2>دخول المعلم</h2></div><button class="btn primary" style="width:100%" onclick="teacherLogin()">الدخول بحساب جوجل</button><div class="err" id="te"></div></section>`;
   return false;
 }
-function tTabs(on){return `<div class="page-h"><h1>بوابة المعلم</h1></div><nav class="tabs"><a class="${on==='ex'?'on':''}" href="#/teacher">الامتحانات</a><a class="${on==='st'?'on':''}" href="#/teacher/students">الطلاب</a><a class="${on==='mi'?'on':''}" href="#/teacher/missed">أكثر الأسئلة خطأً</a></nav>`}
+function tTabs(on){return `<div class="page-h"><h1>بوابة المعلم</h1></div><nav class="tabs"><a class="${on==='ex'?'on':''}" href="#/teacher">الامتحانات</a><a class="${on==='st'?'on':''}" href="#/teacher/students">الطلاب</a><a class="${on==='gu'?'on':''}" href="#/teacher/guests">الضيوف</a><a class="${on==='mi'?'on':''}" href="#/teacher/missed">أكثر الأسئلة خطأً</a></nav>`}
 let EXAMS=[];
 route(/^#\/teacher\/?$/,async()=>{
   if(!teacherGate())return;
@@ -453,6 +475,7 @@ route(/^#\/teacher\/s\/(\d+)/,async id=>{
   <section class="card"><h2 style="font-size:22px">التدريب على الدروس</h2><div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><tr><th>الدرس</th><th>عدد الأسئلة</th><th>أجاب</th><th>صحيح</th><th>خطأ</th><th>النسبة</th></tr>`;
   DATA.forEach((L,i)=>{const st=lessonStats(i,(pr.p||{})['l'+i]||{});h+=`<tr><td class="r">${esc(L.l)}</td><td>${L.q.length}</td><td>${st.d}</td><td>${st.ext?'—':st.o}</td><td>${st.ext?'—':st.d-st.o}</td><td>${st.ext?'—':pct(st.o,st.d)}</td></tr>`});
   h+=`</table></div></section>`;
+  h+=selfTable(pr.self);
   if(at.length)h+=`<section class="card"><h2 style="font-size:22px">امتحانات المعلم</h2><div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><tr><th>الامتحان</th><th>البدء</th><th>العلامة</th></tr>${at.map(a=>`<tr><td class="r">${esc(a.title)}</td><td>${fmtT(a.startedAt)}</td><td>${a.score!=null?a.score+' / '+a.total:'—'}</td></tr>`).join('')}</table></div></section>`;
   h+=`<div class="row"><button class="btn danger" onclick="resetSt('${id}',this)">تصفير تقدّم الطالب</button></div>`;
   app().innerHTML=h;scrollTo(0,0);
@@ -461,12 +484,39 @@ async function resetSt(id,b){if(!b.dataset.c){b.dataset.c=1;b.textContent='اض�
   await db.collection('progress').doc(id).set({p:{},w:{}});await db.collection('students').doc(id).update({stats:{},total:{d:0,o:0}});ADM.pr[id]={p:{},w:{}};render()}
 route(/^#\/teacher\/missed/,async()=>{
   if(!teacherGate())return;app().innerHTML=tTabs('mi')+'<p class="muted">جارٍ التحميل…</p>';
-  await loadAdm();
-  const agg={};for(const d of Object.values(ADM.pr)){for(const [k,c] of Object.entries(d.w||{})){const a=agg[k]||(agg[k]={c:0,s:0});a.c+=c;a.s++}}
+  await loadAdm();let gs=[];try{gs=(await db.collection('guests').get()).docs.map(d=>d.data())}catch(x){}
+  const agg={};for(const d of [...Object.values(ADM.pr),...gs]){for(const [k,c] of Object.entries(d.w||{})){const a=agg[k]||(agg[k]={c:0,s:0});a.c+=c;a.s++}}
   const top=Object.entries(agg).sort((a,b)=>b[1].s-a[1].s||b[1].c-a[1].c).slice(0,50);
-  let h=tTabs('mi')+`<section class="card"><p class="muted" style="margin-top:0">من تدريب الطلاب أصحاب الحسابات على أسئلة البنك.</p><div class="tbl-wrap"><table class="tbl"><tr><th>الدرس</th><th>رقم السؤال</th><th>السؤال</th><th>طلاب أخطؤوا</th><th>مرات الخطأ</th></tr>`;
+  let h=tTabs('mi')+`<section class="card"><p class="muted" style="margin-top:0">من تدريب الطلاب والضيوف على أسئلة البنك.</p><div class="tbl-wrap"><table class="tbl"><tr><th>الدرس</th><th>رقم السؤال</th><th>السؤال</th><th>طلاب أخطؤوا</th><th>مرات الخطأ</th></tr>`;
   for(const [k,a] of top){const q=bankQ(k);if(!q)continue;const L=DATA[q.lesson];const t=plain(q);
     const u=UNITS.findIndex(x=>x.s===L.s);h+=`<tr><td class="r">${esc(L.l)}</td><td><a href="#/u/${u}/${q.lesson}/${L.q.indexOf(L.q.find(x=>x.n===q.n))+1}">${q.n}</a></td><td class="r">${esc(t.slice(0,90))}${t.length>90?'…':''}</td><td>${a.s}</td><td>${a.c}</td></tr>`}
   if(!top.length)h+=`<tr><td colspan="5">لا توجد أخطاء مسجّلة بعد.</td></tr>`;
   app().innerHTML=h+'</table></div></section>';
 });
+
+/* ----- الضيوف ----- */
+function selfTable(self){self=self||[];if(!self.length)return '';
+  return `<section class="card"><h2 style="font-size:22px">امتحن نفسك (${self.length})</h2><div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><tr><th>التاريخ</th><th>الدروس</th><th>العلامة</th></tr>${self.map(x=>`<tr><td>${fmtT(x.at)}</td><td class="r">${esc(x.lessons)}</td><td><b>${x.ok} / ${x.total}</b></td></tr>`).join('')}</table></div></section>`}
+let GUESTS=[];
+route(/^#\/teacher\/guests\/?$/,async()=>{
+  if(!teacherGate())return;app().innerHTML=tTabs('gu')+'<p class="muted">جارٍ تحميل الضيوف…</p>';
+  try{GUESTS=(await db.collection('guests').get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>toMs(b.lastSeen)-toMs(a.lastSeen));
+    const used=GUESTS.filter(g=>(g.total&&g.total.d)||(g.self&&g.self.length));
+    let h=tTabs('gu')+`<section class="card"><div class="row" style="margin-bottom:10px"><h2 class="sp" style="font-size:22px">الضيوف</h2><span class="chip">${used.length} ضيفًا تدرّبوا</span></div>
+    <p class="muted" style="margin-top:0">كل جهاز يدخل كضيف يظهر هنا باسمه إن كتبه. الضيوف الذين لم يجيبوا عن أي سؤال مخفيّون.</p>
+    <div class="tbl-wrap"><table class="tbl"><tr><th>الاسم</th><th>أول دخول</th><th>آخر نشاط</th><th>أجاب</th><th>صحيح</th><th>النسبة</th><th>امتحن نفسه</th><th></th></tr>
+    ${used.map(g=>{const t=g.total||{d:0,o:0};return `<tr><td class="r"><b>${esc(g.name||'ضيف بلا اسم')}</b></td><td>${fmtT(g.created)}</td><td>${fmtT(g.lastSeen)}</td><td>${t.d}</td><td>${t.o}</td><td>${pct(t.o,t.d)}</td><td>${(g.self||[]).length}</td><td><a class="btn sm" href="#/teacher/g/${g.id}">التفاصيل</a></td></tr>`}).join('')||'<tr><td colspan="8">لا يوجد ضيوف تدرّبوا بعد.</td></tr>'}</table></div></section>`;
+    app().innerHTML=h;
+  }catch(x){console.error(x);app().innerHTML=tTabs('gu')+`<p class="notice">تعذّر التحميل: ${esc(x.message||x)}</p>`}
+});
+route(/^#\/teacher\/g\/([\w-]+)/,async id=>{
+  if(!teacherGate())return;
+  const d=await db.collection('guests').doc(id).get();if(!d.exists){location.hash='#/teacher/guests';return}const g=d.data();
+  let h=`<div class="page-h"><h1>${esc(g.name||'ضيف بلا اسم')}</h1><a class="btn ghost" href="#/teacher/guests">→ رجوع</a></div>
+  <p>أول دخول: <b>${fmtT(g.created)}</b> · آخر نشاط: <b>${fmtT(g.lastSeen)}</b></p>
+  <section class="card"><h2 style="font-size:22px">التدريب على الدروس</h2><div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><tr><th>الدرس</th><th>عدد الأسئلة</th><th>أجاب</th><th>صحيح</th><th>خطأ</th><th>النسبة</th></tr>`;
+  DATA.forEach((L,i)=>{const st=lessonStats(i,(g.p||{})['l'+i]||{});h+=`<tr><td class="r">${esc(L.l)}</td><td>${L.q.length}</td><td>${st.d}</td><td>${st.ext?'—':st.o}</td><td>${st.ext?'—':st.d-st.o}</td><td>${st.ext?'—':pct(st.o,st.d)}</td></tr>`});
+  h+=`</table></div></section>`+selfTable(g.self)+`<div class="row"><button class="btn danger" onclick="delGuest('${id}',this)">حذف سجل الضيف</button></div>`;
+  app().innerHTML=h;scrollTo(0,0);
+});
+async function delGuest(id,b){if(!b.dataset.c){b.dataset.c=1;b.textContent='اضغط مرة أخرى للحذف';return}await db.collection('guests').doc(id).delete();toast('حُذف سجل الضيف');location.hash='#/teacher/guests'}
