@@ -59,7 +59,7 @@ function render(){
   if(typeof Runner!=='undefined'&&Runner.cur&&!h.startsWith(Runner.cur.hash))Runner.stop();
   if(typeof needGate==='function'&&needGate(h)){gateView(h);return}
   for(const [re,fn] of ROUTES){const m=h.match(re);if(m){fn(...m.slice(1));return}}
-  home();
+  portal();
 }
 function qs(name){const m=(location.hash.split('?')[1]||'').match(new RegExp('(?:^|&)'+name+'=([^&]*)'));return m?decodeURIComponent(m[1]):null}
 
@@ -70,13 +70,39 @@ function teacherCard(){return `<section class="tcard"><div class="tphoto"><span 
   <div class="row" style="gap:10px;margin:10px 0 14px"><span class="unit-number">بنك الأسئلة</span><span class="chip">الفصل الأول</span><span class="chip">توجيهي 2010</span></div>
   <p><b>الهاتف:</b> <a href="tel:${esc(CFG.phone)}" dir="ltr">${esc(CFG.phone)}</a></p><p><b>العنوان:</b> ${esc(CFG.address)}</p></div></section>`}
 
-/* ===== الرئيسية ===== */
+/* ===== البوابة الأولية ===== */
+const PICONS={
+ bank:'<path d="M8 8h20a6 6 0 0 1 6 6v26H14a6 6 0 0 1-6-6z"/><path d="M8 34a6 6 0 0 1 6-6h20"/><path d="M15 15h11M15 21h7"/><circle cx="38" cy="9" r="4" style="fill:var(--orange);stroke:none"/>',
+ doss:'<path d="M11 5h18l9 9v29H11z"/><path d="M29 5v9h9"/><path d="M17 23h15M17 29h15M17 35h9" style="stroke:var(--orange)"/>',
+ expl:'<rect x="5" y="9" width="38" height="25"/><path d="M20 16v11l10-5.5z" style="fill:var(--orange);stroke:none"/><path d="M16 42h16M24 34v8"/>',
+ soc:'<circle cx="12" cy="24" r="5.5"/><circle cx="36" cy="11" r="5.5"/><circle cx="36" cy="37" r="5.5"/><path d="M17 21.5l14-7.5M17 26.5l14 7.5" style="stroke:var(--orange)"/>'};
+function ptile(k,t,d,href,ext){const ic=`<span class="p-ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICONS[k]}</svg></span>`;
+  return href?`<a class="ptile" href="${esc(href)}" ${ext?'target="_blank" rel="noopener"':''}>${ic}<b>${t}</b><small>${d}</small><span class="p-go">ادخل ←</span></a>`
+   :`<a class="ptile off" aria-disabled="true">${ic}<b>${t}</b><small>${d}</small><em>قريبًا</em></a>`}
+function portal(){
+  document.title='الناصر في اللغة العربية — إعداد المعلم '+CFG.teacher;
+  const n=DATA.reduce((a,L)=>a+L.q.length,0);
+  const social=CFG.socialUrl||(CFG.instagram?'https://www.instagram.com/'+CFG.instagram+'/':'');
+  app().innerHTML=`<section class="hero"><h1 class="teacher-heading">موقع تعليمي تفاعلي · إعداد المعلم ${esc(CFG.teacher)}</h1>
+  <div class="eyebrow">اختر وجهتك</div><p>بنك الأسئلة، والدوسية، والشروحات، وحسابات المعلم في مكان واحد.</p></section>
+  ${teacherCard()}
+  <nav class="portal" aria-label="أقسام الموقع">
+   ${ptile('bank','بنك الأسئلة',n+' سؤالًا مع توضيح الحلّ، وامتحانات وأوراق تدريب','#/bank')}
+   ${ptile('doss','الدوسية','دوسية الناصر في اللغة العربية',CFG.dossierUrl,true)}
+   ${ptile('expl','الشروحات','شروحات الدروس بالفيديو',CFG.lessonsUrl,true)}
+   ${ptile('soc','السوشل ميديا','تابع المعلم على مواقع التواصل',social,true)}
+  </nav>`;
+  scrollTo(0,0);
+}
+route(/^#\/bank\/?$/,()=>home());
+
+/* ===== الرئيسية: بنك الأسئلة ===== */
 function home(){
   document.title='الناصر في اللغة العربية — إعداد المعلم '+CFG.teacher;
   let h=`<section class="hero"><h1 class="teacher-heading">موقع تعليمي تفاعلي · إعداد المعلم ${esc(CFG.teacher)}</h1>
   <div class="eyebrow">اختر وحدتك وابدأ التدريب</div>
   <p>اختر الوحدة، ثم الدرس والسؤال. أسئلة البنك مع توضيح الحلّ، أوراق تدريب للطباعة، وامتحانات بوقت محدد.</p></section>
-  ${teacherCard()}
+  <a class="btn ghost" href="#/" style="margin-bottom:24px">→ البوابة</a>
   <section class="unit-home" aria-label="اختر الوحدة">`;
   UNITS.forEach((u,ui)=>{
     const ls=DATA.map((d,i)=>[d,i]).filter(([d])=>d.s===u.s);
@@ -98,11 +124,6 @@ function home(){
   <section class="card"><div class="row" style="align-items:flex-start"><div class="sp"><div class="kicker">تدريب ذاتي</div><h2>امتحن نفسك أو اطبع ورقة</h2>
   <p class="muted" style="margin:6px 0 0">اختر الدروس وعدد الأسئلة؛ امتحان بوقت تختاره مع مراجعة الأخطاء، أو ورقة تدريب جاهزة للطباعة مع مفتاح الإجابة.</p></div></div>
   <div class="row" style="margin-top:16px"><a class="btn" href="#/self">إنشاء امتحان</a><a class="btn primary" href="#/sheet">إنشاء ورقة تدريب</a></div></section>
-  <section class="more">
-    ${moreTile('الدوسية','دوسية الناصر في اللغة العربية',CFG.dossierUrl,'<path d="M10 6h16l8 8v28H10z"/><path d="M26 6v8h8M16 22h12M16 28h12M16 34h8"/>')}
-    ${moreTile('الشروحات','شروحات الدروس بالفيديو',CFG.lessonsUrl,'<rect x="6" y="10" width="36" height="24"/><path d="M20 17v10l9-5z" style="fill:var(--orange)"/><path d="M16 40h16M24 34v6"/>')}
-    ${moreTile('تواصل معنا','حسابات المعلم على مواقع التواصل',CFG.socialUrl,'<circle cx="12" cy="24" r="5"/><circle cx="36" cy="12" r="5"/><circle cx="36" cy="36" r="5"/><path d="M16.5 21.6l15-7.2M16.5 26.4l15 7.2"/>')}
-  </section>
   <div class="features"><span>أسئلة البنك مع توضيح الحلّ</span><span>امتحان من 1 إلى 100 سؤال</span><span>أوراق تدريب وتقارير PDF</span></div>`;
   app().innerHTML=h;scrollTo(0,0);
   if(typeof loadHomeExams==='function')loadHomeExams();
@@ -130,7 +151,7 @@ function drawPractice(full){
   const st=lessonStats(i,p), bad=Object.values(p).filter(v=>typeof v==='number'||v==='shown').length;
   let h=`<section class="hero"><h1 class="teacher-heading">موقع تعليمي تفاعلي · إعداد المعلم ${esc(CFG.teacher)}</h1><div class="eyebrow">${rich(d.l)}</div>
   <p>اختر سؤالًا وأجب عنه؛ إن أخطأت يظهر لك الحلّ الصحيح وتوضيحه. يُحفَظ تقدّمك${typeof USER!=='undefined'&&USER&&USER.kind==='student'?' في حسابك':' على هذا الجهاز'}، فتكمل من حيث توقّفت.</p></section>
-  <a class="btn" href="#/">العودة إلى اختيار الوحدة</a>
+  <a class="btn" href="#/bank">العودة إلى اختيار الوحدة</a>
   <nav class="chapter-tabs" aria-label="اختر الدرس">${unitLessons(u).map(j=>`<a class="${j===i?'on':''}" href="#/u/${u}/${j}/${firstOpen(j)+1}">${rich(DATA[j].l)}</a>`).join('')}</nav>
   <div class="layout"><aside class="side"><div class="lbl">اختر من ${qCount(d.q.length)}</div>
   <input class="search" id="qsearch" type="search" placeholder="ابحث عن كلمة أو رقم سؤال…" value="${esc(PR.filter)}">
@@ -250,7 +271,7 @@ route(/^#\/self(?:\?.*)?$/,()=>{
   <div class="grid3"><div class="field"><label>عدد الأسئلة</label><input type="number" id="scount" min="1" max="100" value="20"></div>
   <div class="field"><label>المدة بالدقائق</label><input type="number" id="sdur" min="1" max="360" value="20"><small>تقريبًا دقيقة لكل سؤال.</small></div>
   <div class="field"><label>خيارات</label><label style="font-weight:600"><input type="checkbox" id="sshuf"> خلط البدائل</label></div></div>
-  <div class="err" id="serr"></div><div class="row"><button class="btn primary" onclick="startSelf()">ابدأ الامتحان</button><a class="btn ghost" href="#/">رجوع</a></div></div></section>
+  <div class="err" id="serr"></div><div class="row"><button class="btn primary" onclick="startSelf()">ابدأ الامتحان</button><a class="btn ghost" href="#/bank">رجوع</a></div></div></section>
   ${selfHistory()}`;
   $('scount').oninput=()=>{$('sdur').value=Math.max(1,Math.min(360,+$('scount').value||1))};
   scrollTo(0,0);
@@ -286,7 +307,7 @@ function selfResult(s){
   store.del('nasser-self');
   const wrong=g.rows.filter(r=>!r.good).map(r=>r.q.id);
   app().innerHTML=`<div class="score-card"><div class="big">${g.ok} / ${g.total}</div><p>${Math.round(g.ok/g.total*100)}% · ${esc(s.lessons)}</p></div>
-  <div class="row no-print" style="margin-bottom:20px"><a class="btn primary" href="#/self">امتحان جديد</a>${wrong.length?`<button class="btn" onclick='startSelf(${JSON.stringify(wrong)})'>أعد الأسئلة الخاطئة (${wrong.length})</button>`:''}<button class="btn ghost" onclick="print()">طباعة النتيجة</button><a class="btn ghost" href="#/">الرئيسية</a></div>
+  <div class="row no-print" style="margin-bottom:20px"><a class="btn primary" href="#/self">امتحان جديد</a>${wrong.length?`<button class="btn" onclick='startSelf(${JSON.stringify(wrong)})'>أعد الأسئلة الخاطئة (${wrong.length})</button>`:''}<button class="btn ghost" onclick="print()">طباعة النتيجة</button><a class="btn ghost" href="#/bank">بنك الأسئلة</a></div>
   <h2 style="font-size:22px">${wrong.length?'مراجعة الأخطاء':'ممتاز! كل إجاباتك صحيحة.'}</h2>${reviewHtml(g,false)}`;
   scrollTo(0,0);
 }
@@ -302,7 +323,7 @@ route(/^#\/sheet(?:\?.*)?$/,()=>{
   <div class="grid3"><div class="field"><label>عدد الأسئلة</label><input type="number" id="wcount" min="1" max="200" value="20"><small>اتركه كبيرًا لطباعة كل أسئلة الدرس.</small></div>
   <div class="field"><label>الترتيب</label><select id="word"><option value="r">عشوائي</option><option value="o">بترتيب البنك</option></select></div>
   <div class="field"><label>الإجابات</label><select id="wkey"><option value="key">مفتاح الإجابة في آخر الورقة</option><option value="none">بلا إجابات</option><option value="inline">نسخة المعلم: الإجابة تحت كل سؤال</option><option value="explain">نسخة المعلم مع التوضيح</option></select></div></div>
-  <div class="err" id="werr"></div><div class="row"><button class="btn primary" onclick="makeSheet()">إنشاء الورقة</button><a class="btn ghost" href="#/">رجوع</a></div></div></section>
+  <div class="err" id="werr"></div><div class="row"><button class="btn primary" onclick="makeSheet()">إنشاء الورقة</button><a class="btn ghost" href="#/bank">رجوع</a></div></div></section>
   <div id="sheetOut"></div>`;
   scrollTo(0,0);
 });

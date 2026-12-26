@@ -81,6 +81,20 @@ button{cursor:pointer}
 .tinfo a{color:var(--accent);font-weight:800;text-decoration:none}
 @media(max-width:650px){.tcard{flex-direction:column}.tphoto{width:100%;height:230px}.tphoto img{width:150px}.tphoto .tarch{width:150px;height:190px}.tinfo{padding:20px}}
 
+/* ===== البوابة الأولية ===== */
+.portal{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:40px}
+.ptile{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;text-decoration:none;color:var(--text);background:var(--panel);border:2px solid #0f1c3f;box-shadow:7px 7px 0 var(--orange);padding:28px 18px 22px;transition:transform .15s,box-shadow .15s}
+.ptile:not(.off):hover{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--orange)}
+.p-ic{width:96px;height:96px;background:#0f1c3f;color:#f4efe7;display:flex;align-items:center;justify-content:center;box-shadow:5px 5px 0 var(--orange);margin-bottom:12px}
+.p-ic svg{width:56px;height:56px}
+.ptile b{font-size:clamp(22px,2.2vw,28px);font-weight:900;line-height:1.4}
+.ptile small{color:var(--muted);font-size:14px;line-height:1.8;min-height:3.6em}
+.p-go{margin-top:6px;font-weight:900;color:var(--accent);border-top:2px solid var(--line);padding-top:10px;width:100%}
+.ptile em{position:absolute;top:12px;left:12px;font-style:normal;font-size:12px;font-weight:800;background:var(--panel2);border:1px solid var(--line);padding:0 10px}
+.ptile.off{cursor:default;box-shadow:7px 7px 0 var(--line)}.ptile.off .p-ic{background:#52617b;box-shadow:5px 5px 0 var(--line)}
+@media(max-width:1000px){.portal{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.portal{gap:16px}.ptile{padding:18px 10px 16px}.p-ic{width:70px;height:70px}.p-ic svg{width:40px;height:40px}.ptile small{font-size:12px}}
+
 /* ===== بطاقات الوحدات ===== */
 .unit-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;padding-bottom:36px}
 .unit-card{position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--text);border:2px solid #0f1c3f;background:var(--panel);box-shadow:7px 7px 0 var(--orange);padding:30px;transition:transform .15s,box-shadow .15s}
