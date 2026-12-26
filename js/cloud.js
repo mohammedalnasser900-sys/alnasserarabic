@@ -11,7 +11,12 @@ const fmtT=t=>{if(!t)return '—';const d=t.toDate?t.toDate():new Date(t);return
 const toMs=t=>t?(t.toMillis?t.toMillis():+new Date(t)):0;
 const temail=u=>u.trim().toLowerCase()+TDOM;
 // دخول المعلم باسم المستخدم: نجرّب البريد الداخلي ثم بريد المعلم
-function teacherSignIn(u,pw){u=u.trim().toLowerCase();return auth.signInWithEmailAndPassword(u+TDOM,pw).catch(e=>{if(u===TUSER)return auth.signInWithEmailAndPassword(TEACHER,pw);throw e})}
+function teacherSignIn(u,pw){u=u.trim().toLowerCase().replace(/\s+/g,'');return auth.signInWithEmailAndPassword(u+TDOM,pw).catch(e=>{if(u===TUSER&&e.code!=='auth/too-many-requests'&&e.code!=='auth/network-request-failed')return auth.signInWithEmailAndPassword(TEACHER,pw).catch(()=>{throw e});throw e})}
+function tErr(e){const c=(e&&e.code)||'';
+  if(c==='auth/too-many-requests')return 'محاولات كثيرة خاطئة، فأُوقف الدخول مؤقتًا. انتظر 15 دقيقة تقريبًا، أو ادخل الآن بحساب جوجل.';
+  if(c==='auth/network-request-failed')return 'لا يوجد اتصال بالإنترنت، تأكّد من الشبكة وحاول مرة أخرى.';
+  if(c==='auth/user-disabled')return 'هذا الحساب موقوف.';
+  return 'اسم المستخدم أو كلمة المرور غير صحيحة. انتبه لحالة الأحرف في كلمة المرور، أو ادخل بحساب جوجل ثم غيّرها من لوحة المعلم.'}
 const digits=s=>String(s||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const pq=d=>d&&d.qj?JSON.parse(d.qj):((d&&d.qs)||[]); // Firestore لا يقبل المصفوفات المتداخلة، فنحفظ الأسئلة نصًا
@@ -181,7 +186,7 @@ route(/^#\/login/,()=>{
   loginMsg='';
 });
 function doLogin(e){e.preventDefault();const raw=$('lu').value.trim();
-  if(raw&&!/^[0-9٠-٩]+$/.test(raw)){$('le').textContent='جارٍ الدخول…';teacherSignIn(raw,$('lp').value).catch(()=>{$('le').textContent='اسم المستخدم أو كلمة المرور غير صحيحة.'});return} // المعلم
+  if(raw&&!/^[0-9٠-٩]+$/.test(raw)){$('le').textContent='جارٍ الدخول…';teacherSignIn(raw,$('lp').value).catch(e=>{$('le').innerHTML=esc(tErr(e))+' <a href="#" onclick="event.preventDefault();teacherLogin()">الدخول بحساب جوجل</a>'});return} // المعلم
   const u=digits($('lu').value),p=digits($('lp').value);$('le').textContent='جارٍ الدخول…';
   auth.signInWithEmailAndPassword('s'+u+DOM,PWP+p).catch(()=>{$('le').textContent='اسم المستخدم أو كلمة السرّ غير صحيحة.'})}
 function teacherLogin(){const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});
@@ -300,9 +305,9 @@ function teacherGate(){
   <p class="small muted" style="margin:6px 0 0;text-align:center"><a href="#" onclick="event.preventDefault();teacherReset()">نسيت كلمة المرور؟</a> · <a href="#" onclick="event.preventDefault();teacherLogin()">الدخول بحساب جوجل</a></p></section>`;
   return false;
 }
-function teacherReset(){auth.languageCode='ar';auth.sendPasswordResetEmail(TEACHER).then(()=>{$('te').textContent='أُرسل رابط تعيين كلمة المرور إلى بريد المعلم على جوجل.'}).catch(()=>{$('te').textContent='تعذّر إرسال الرابط، حاول لاحقًا.'})}
+function teacherReset(){$('te').textContent='لتعيين كلمة مرور جديدة: ادخل بحساب جوجل، ثم من لوحة المعلم غيّر كلمة المرور في بطاقة «دخول المعلم باسم مستخدم».'}
 function teacherPwLogin(e){e.preventDefault();const u=$('tu').value.trim().toLowerCase(),pw=$('tp').value;$('te').textContent='جارٍ الدخول…';
-  teacherSignIn(u,pw).catch(()=>{$('te').textContent='اسم المستخدم أو كلمة المرور غير صحيحة.'})}
+  teacherSignIn(u,pw).catch(e=>{$('te').textContent=tErr(e)})}
 /* بيانات دخول المعلم باسم مستخدم: تُربط بحساب المعلم نفسه فيبقى صاحب الصلاحيات */
 function teacherCredCard(){
   const u=auth.currentUser;if(!u)return '';
