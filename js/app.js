@@ -71,7 +71,7 @@ function teacherCard(){return `<section class="tcard"><div class="tphoto"><span 
   <div class="tinfo"><div class="kicker">إعداد</div><h2>الأستاذ ${esc(CFG.teacher)}</h2>
   <div class="row" style="gap:10px;margin:10px 0 14px"><span class="unit-number">بنك الأسئلة</span><span class="chip">الفصل الأول</span><span class="chip">توجيهي 2010</span></div>
   <ul class="tcreds">${CFG.creds.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
-  <div class="tshop"><b>الدوسية تُطلب من مكتبة:</b> ${CFG.shops.map((x,i)=>`<span><i>${i+1}</i>${esc(x)}</span>`).join('')}</div>
+  <div class="tshop"><b>الدوسيات وبنك الأسئلة تُطلب من مكتبة:</b> ${CFG.shops.map((x,i)=>`<span><i>${i+1}</i>${esc(x)}</span>`).join('')}</div>
   <p><b>الهاتف:</b> <a href="tel:${esc(CFG.phone)}" dir="ltr">${esc(CFG.phone)}</a> &nbsp;·&nbsp; <b>العنوان:</b> ${esc(CFG.address)}</p></div></section>`}
 
 /* ===== البوابة الأولية ===== */
