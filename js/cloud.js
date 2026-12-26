@@ -29,9 +29,10 @@ function drawWho(){
   const w=$('who');
   if(USER&&USER.kind==='teacher')w.innerHTML=`<b>المعلم</b><a href="#/teacher">بوابة المعلم</a><button onclick="logout()">خروج</button>`;
   else if(USER&&USER.kind==='student')w.innerHTML=`<b>${esc(USER.name?USER.name+' · ':'')}${USER.num}</b><button onclick="logout()">خروج</button>`;
-  else w.innerHTML=`<a href="#/login">دخول الطلاب</a>`;
+  else if(store.get('nasser-guest',false))w.innerHTML=`<b>ضيف</b><a href="#/login">تسجيل الدخول</a>`;
+  else w.innerHTML='';
 }
-function logout(){auth.signOut().then(()=>{location.hash='#/'})}
+function logout(){store.del('nasser-guest');auth.signOut().then(()=>{if(location.hash==='#/')render();else location.hash='#/'})}
 
 /* ===== الإقلاع ===== */
 let firstAuth=true;
@@ -60,11 +61,37 @@ function cloudBoot(done){
     if(firstAuth){firstAuth=false;done();return}
     if(k!==prev){
       if(k==='student'&&/^#\/login/.test(location.hash))location.hash='#/';
+      else if(k==='student'&&gateNext!=='#/'&&location.hash!==gateNext){const n=gateNext;gateNext='#/';location.hash=n}
       else if(k==='teacher'&&/^#\/(login|teacher)/.test(location.hash)){location.hash='#/teacher';render()}
       else render();
     }
   });
 }
+
+
+/* ===== بوابة الدخول: تسجيل الدخول أو الدخول كضيف ===== */
+function needGate(h){
+  if(USER&&(USER.kind==='student'||USER.kind==='teacher'))return false;
+  if(store.get('nasser-guest',false))return false;
+  return !/^#\/(teacher|login)/.test(h);
+}
+let gateNext='#/';
+function gateView(h){
+  gateNext=h&&h!=='#/'&&h!=='#'?h:'#/';
+  app().innerHTML=`<section class="hero"><h1 class="teacher-heading">أهلًا بك في الناصر في اللغة العربية</h1><div class="eyebrow">إعداد المعلم ${esc(CFG.teacher)}</div>
+  <p>ادخل بحسابك ليُحفظ تقدّمك على أي جهاز، أو ادخل كضيف وتدرّب مباشرة.</p></section>
+  <div class="grid2" style="align-items:start;margin-bottom:28px">
+  <section class="card" style="margin:0"><div class="modal-head"><h2>تسجيل الدخول</h2><p>اسم المستخدم وكلمة السرّ من المعلم.</p></div>
+  <form class="form" onsubmit="doLogin(event)"><div class="field"><label>اسم المستخدم</label><input type="text" id="lu" inputmode="numeric" autocomplete="username" required dir="ltr" style="text-align:center"></div>
+  <div class="field"><label>كلمة السرّ</label><input type="password" id="lp" inputmode="numeric" autocomplete="current-password" required dir="ltr" style="text-align:center"></div>
+  <button class="btn primary">دخول</button><div class="err" id="le">${esc(loginMsg)}</div></form></section>
+  <section class="card" style="margin:0"><div class="modal-head"><h2>الدخول كضيف</h2><p>بلا حساب.</p></div>
+  <p class="muted" style="margin-top:0">تتدرّب على كل أسئلة البنك وتدخل امتحانات المعلم، ويُحفظ تقدّمك على هذا الجهاز فقط.</p>
+  <button class="btn" style="width:100%" onclick="enterGuest()">الدخول كضيف</button>
+  <p class="small muted" style="margin:14px 0 0">أنت المعلم؟ <a href="#/teacher">بوابة المعلم</a></p></section></div>`;
+  loginMsg='';scrollTo(0,0);
+}
+function enterGuest(){store.set('nasser-guest',true);drawWho();const n=gateNext;gateNext='#/';if(location.hash===n)render();else location.hash=n}
 
 /* ===== دخول الطلاب ===== */
 let loginMsg='';

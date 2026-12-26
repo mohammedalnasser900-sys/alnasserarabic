@@ -55,6 +55,7 @@ function go(h){if(location.hash===h)render();else location.hash=h}
 function render(){
   const h=location.hash||'#/';
   if(typeof Runner!=='undefined'&&Runner.cur&&!h.startsWith(Runner.cur.hash))Runner.stop();
+  if(typeof needGate==='function'&&needGate(h)){gateView(h);return}
   for(const [re,fn] of ROUTES){const m=h.match(re);if(m){fn(...m.slice(1));return}}
   home();
 }
