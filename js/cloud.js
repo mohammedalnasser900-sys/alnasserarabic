@@ -11,6 +11,7 @@ const fmtT=t=>{if(!t)return '—';const d=t.toDate?t.toDate():new Date(t);return
 const toMs=t=>t?(t.toMillis?t.toMillis():+new Date(t)):0;
 const digits=s=>String(s||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const pq=d=>d&&d.qj?JSON.parse(d.qj):((d&&d.qs)||[]); // Firestore لا يقبل المصفوفات المتداخلة، فنحفظ الأسئلة نصًا
 const paperKey=async(examId,pw)=>examId+'_'+(await sha(examId+':'+String(pw).trim()));
 function pct(o,d){return d?Math.round(o/d*100)+'%':'—'}
 
@@ -130,7 +131,7 @@ async function enterExam(ev,id){
     const pk=await paperKey(id,pw);
     const pd=await db.collection('examPapers').doc(pk).get();
     if(!pd.exists){err.textContent='كلمة السرّ غير صحيحة.';$('ego').disabled=false;return}
-    const paper=pd.data();let qs=paper.qs.map(q=>q.id);
+    const paper={qs:pq(pd.data())};let qs=paper.qs.map(q=>q.id);
     if(e.shuffleQ)qs=shuffle(qs);
     const om={};if(e.shuffleO)paper.qs.forEach(q=>{if(q.o.length===4)om[q.id]=shuffle([0,1,2,3])});
     const key={};paper.qs.forEach(q=>key[q.id]=q.a);
@@ -149,7 +150,7 @@ route(/^#\/attempt\/([\w-]+)/,async aid=>{
     const ad=await db.collection('attempts').doc(aid).get();if(!ad.exists)throw {code:'nf'};
     const A={id:aid,...ad.data()};
     const pd=await db.collection('examPapers').doc(A.paperKey).get();
-    const paper=pd.exists?pd.data():{qs:[]};
+    const paper={qs:pd.exists?pq(pd.data()):[]};
     const byId={};paper.qs.forEach(q=>byId[q.id]=q);
     const qsx=A.qs.map(id=>({id,...(byId[id]||{p:[['t','(حُذف هذا السؤال من الامتحان)']],o:['—','—','—','—'],a:A.key[id]})}));
     let pol={nav:A.nav||'free',showScore:A.showScore!==false,showReview:A.showReview!==false};try{const ed=await db.collection('exams').doc(A.examId).get();if(ed.exists){const E=ed.data();pol={nav:A.nav||E.nav||'free',showScore:E.showScore!==false,showReview:E.showReview!==false}}}catch(x){}
@@ -240,7 +241,7 @@ route(/^#\/teacher\/edit\/([\w-]+)/,async id=>{
   if(id==='new'){ED={id:null,title:'',sec:'',pw:'',dur:30,nav:'free',shuffleQ:true,shuffleO:false,showScore:true,showReview:true,fields:[{label:'الشعبة',req:true}],qs:[],status:'draft'}}
   else{const [e,s]=await Promise.all([db.collection('exams').doc(id).get(),db.collection('examSecrets').doc(id).get()]);
     if(!e.exists){location.hash='#/teacher';return}const E=e.data(),S=s.exists?s.data():{};
-    ED={id,title:E.title,sec:E.sec||'',pw:S.pw||'',oldPk:S.pk||null,dur:E.dur/60,nav:E.nav||'free',shuffleQ:!!E.shuffleQ,shuffleO:!!E.shuffleO,showScore:E.showScore!==false,showReview:E.showReview!==false,fields:E.fields||[],qs:S.qs||[],status:E.status}}
+    ED={id,title:E.title,sec:E.sec||'',pw:S.pw||'',oldPk:S.pk||null,dur:E.dur/60,nav:E.nav||'free',shuffleQ:!!E.shuffleQ,shuffleO:!!E.shuffleO,showScore:E.showScore!==false,showReview:E.showReview!==false,fields:E.fields||[],qs:pq(S),status:E.status}}
   drawEditor();
 });
 function drawEditor(){
@@ -305,8 +306,8 @@ async function saveExam(status){
     const meta={title:e.title,sec:e.sec,dur:e.dur*60,nav:e.nav,shuffleQ:e.shuffleQ,shuffleO:e.shuffleO,showScore:e.showScore,showReview:e.showReview,fields:e.fields,count:e.qs.length,status,updatedAt:TS()};
     if(!e.id)meta.createdAt=TS();
     batch.set(ref,meta,{merge:true});
-    batch.set(db.collection('examSecrets').doc(ref.id),{pw:e.pw,pk,qs:e.qs});
-    batch.set(db.collection('examPapers').doc(pk),{examId:ref.id,qs:paperQs});
+    batch.set(db.collection('examSecrets').doc(ref.id),{pw:e.pw,pk,qj:JSON.stringify(e.qs)});
+    batch.set(db.collection('examPapers').doc(pk),{examId:ref.id,qj:JSON.stringify(paperQs)});
     if(e.oldPk&&e.oldPk!==pk){
       // المحاولات الجارية تحتفظ بورقتها: لا نحذف الورقة القديمة إن وُجدت محاولات تستخدمها
       const used=await db.collection('attempts').where('paperKey','==',e.oldPk).limit(1).get();
@@ -324,7 +325,7 @@ route(/^#\/teacher\/results\/([\w-]+)/,async id=>{
   app().innerHTML='<p class="muted">جارٍ تحميل النتائج…</p>';
   try{
     const [e,s,a]=await Promise.all([db.collection('exams').doc(id).get(),db.collection('examSecrets').doc(id).get(),db.collection('attempts').where('examId','==',id).get()]);
-    const E={id,...e.data()},S=s.exists?s.data():{qs:[]};
+    const E={id,...e.data()},S={qs:s.exists?pq(s.data()):[]};
     const byId={};S.qs.forEach(q=>byId[q.id]=q);
     const order=S.qs.map(q=>q.id); // ترتيب ورقة المعلم
     const rows=a.docs.map(d=>{const x={id:d.id,...d.data()};const ans=x.answers||{};let ok=0;const wrong=[];
@@ -374,7 +375,7 @@ route(/^#\/teacher\/report\/([\w-]+)/,async id=>{
 route(/^#\/teacher\/print\/([\w-]+)/,async id=>{
   if(!teacherGate())return;
   const [e,s]=await Promise.all([db.collection('exams').doc(id).get(),db.collection('examSecrets').doc(id).get()]);
-  if(!e.exists){location.hash='#/teacher';return}const E=e.data(),S=s.exists?s.data():{qs:[]};
+  if(!e.exists){location.hash='#/teacher';return}const E=e.data(),S={qs:s.exists?pq(s.data()):[]};
   const mode=qs('m')||'none';
   app().innerHTML=`<div class="row no-print" style="margin-bottom:16px"><a class="btn ${mode==='none'?'primary':'ghost'}" href="#/teacher/print/${id}?m=none">ورقة الطالب</a><a class="btn ${mode==='key'?'primary':'ghost'}" href="#/teacher/print/${id}?m=key">مع مفتاح الإجابة</a><a class="btn ${mode==='explain'?'primary':'ghost'}" href="#/teacher/print/${id}?m=explain">الورقة المحلولة</a><span class="sp"></span><button class="btn primary" onclick="print()">طباعة / حفظ PDF</button><a class="btn ghost" href="#/teacher">→ رجوع</a></div>`+
   sheetHtml(E.title,(E.sec?E.sec+' · ':'')+'المدة '+(E.dur/60|0)+' دقيقة',S.qs,mode);
