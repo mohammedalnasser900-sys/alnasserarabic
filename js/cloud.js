@@ -9,7 +9,9 @@ const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
 let USER=null; // {kind:'teacher'|'student'|'anon', uid, num, name}
 const fmtT=t=>{if(!t)return '—';const d=t.toDate?t.toDate():new Date(t);return d.toLocaleString('ar-JO',{timeZone:'Asia/Amman',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 const toMs=t=>t?(t.toMillis?t.toMillis():+new Date(t)):0;
-const temail=u=>(u=u.trim().toLowerCase())===TUSER?TEACHER:u+TDOM; // اسم مستخدم المعلم يقابل بريده
+const temail=u=>u.trim().toLowerCase()+TDOM;
+// دخول المعلم باسم المستخدم: نجرّب البريد الداخلي ثم بريد المعلم
+function teacherSignIn(u,pw){u=u.trim().toLowerCase();return auth.signInWithEmailAndPassword(u+TDOM,pw).catch(e=>{if(u===TUSER)return auth.signInWithEmailAndPassword(TEACHER,pw);throw e})}
 const digits=s=>String(s||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const pq=d=>d&&d.qj?JSON.parse(d.qj):((d&&d.qs)||[]); // Firestore لا يقبل المصفوفات المتداخلة، فنحفظ الأسئلة نصًا
@@ -179,7 +181,7 @@ route(/^#\/login/,()=>{
   loginMsg='';
 });
 function doLogin(e){e.preventDefault();const raw=$('lu').value.trim();
-  if(raw&&!/^[0-9٠-٩]+$/.test(raw)){$('le').textContent='جارٍ الدخول…';auth.signInWithEmailAndPassword(temail(raw),$('lp').value).catch(()=>{$('le').textContent='اسم المستخدم أو كلمة المرور غير صحيحة.'});return} // المعلم
+  if(raw&&!/^[0-9٠-٩]+$/.test(raw)){$('le').textContent='جارٍ الدخول…';teacherSignIn(raw,$('lp').value).catch(()=>{$('le').textContent='اسم المستخدم أو كلمة المرور غير صحيحة.'});return} // المعلم
   const u=digits($('lu').value),p=digits($('lp').value);$('le').textContent='جارٍ الدخول…';
   auth.signInWithEmailAndPassword('s'+u+DOM,PWP+p).catch(()=>{$('le').textContent='اسم المستخدم أو كلمة السرّ غير صحيحة.'})}
 function teacherLogin(){const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});
@@ -300,7 +302,7 @@ function teacherGate(){
 }
 function teacherReset(){auth.languageCode='ar';auth.sendPasswordResetEmail(TEACHER).then(()=>{$('te').textContent='أُرسل رابط تعيين كلمة المرور إلى بريد المعلم على جوجل.'}).catch(()=>{$('te').textContent='تعذّر إرسال الرابط، حاول لاحقًا.'})}
 function teacherPwLogin(e){e.preventDefault();const u=$('tu').value.trim().toLowerCase(),pw=$('tp').value;$('te').textContent='جارٍ الدخول…';
-  auth.signInWithEmailAndPassword(temail(u),pw).catch(()=>{$('te').textContent='اسم المستخدم أو كلمة المرور غير صحيحة.'})}
+  teacherSignIn(u,pw).catch(()=>{$('te').textContent='اسم المستخدم أو كلمة المرور غير صحيحة.'})}
 /* بيانات دخول المعلم باسم مستخدم: تُربط بحساب المعلم نفسه فيبقى صاحب الصلاحيات */
 function teacherCredCard(){
   const u=auth.currentUser;if(!u)return '';
