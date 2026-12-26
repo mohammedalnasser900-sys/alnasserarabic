@@ -10,8 +10,8 @@ const CFG={
 };
 const LET=['أ','ب','ج','د','هـ','و'];
 const UNITS=[
-  {s:'النصوص',num:'الوحدة الأولى',title:'النصوص الأدبية',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h14a4 4 0 0 1 4 4v24a3 3 0 0 0-3-3H8z" stroke="#0f1c3f"/><path d="M40 10H30a4 4 0 0 0-4 4v24a3 3 0 0 1 3-3h11z" stroke="#0f1c3f"/><path class="unit-curve" d="M12 18h8M12 24h8M31 18h6M31 24h6" style="stroke:var(--orange)"/><circle cx="36" cy="31" r="2.6" fill="#2a6df0" stroke="none"/></svg>'},
-  {s:'القواعد',num:'الوحدة الثانية',title:'القواعد النحوية',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 34c4-12 8-18 14-18s10 6 14 18" style="stroke:var(--orange)"/><path d="M6 38h36" stroke="#0f1c3f"/><path d="M14 12h20" stroke="#0f1c3f"/><circle cx="24" cy="16" r="2.8" fill="#2a6df0" stroke="none"/></svg>'}
+  {s:'النصوص',num:'الوحدة الأولى',title:'النصوص الأدبية',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 40h18" stroke="#0f1c3f"/><path d="M9 34h10" stroke="#0f1c3f"/><path d="M40 7c-11 1-19 8-22 19l-2 8 7-3c10-4 15-12 17-24z" stroke="#0f1c3f"/><path class="unit-curve" d="M16 34l14-17M24 22h7" style="stroke:var(--orange)"/><circle cx="32" cy="40" r="2.6" fill="#2a6df0" stroke="none"/></svg>'},
+  {s:'القواعد',num:'الوحدة الثانية',title:'القواعد النحوية',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="6" width="14" height="9" rx="2" stroke="#0f1c3f"/><rect x="5" y="31" width="14" height="9" rx="2" stroke="#0f1c3f"/><rect x="29" y="31" width="14" height="9" rx="2" stroke="#0f1c3f"/><path class="unit-curve" d="M24 15v6M12 31v-5h24v5" style="stroke:var(--orange)"/><circle cx="24" cy="24" r="2.6" fill="#2a6df0" stroke="none"/></svg>'}
 ];
 let DATA=[], QIDX={};
 const $=id=>document.getElementById(id);
