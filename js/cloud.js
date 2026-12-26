@@ -33,9 +33,38 @@ function cloudSelfSave(){const self=(PROG.self||[]).slice(0,30);
   if(USER&&USER.kind==='student')db.collection('progress').doc(USER.num).update({self,lastSeen:TS()}).catch(console.error);
   else if(USER&&USER.kind==='anon')db.collection('guests').doc(USER.uid).update({self,lastSeen:TS()}).catch(console.error)}
 
+/* ===== شريط وضع المعلم ===== */
+function drawTbar(){const t=$('tbar');if(!t)return;
+  if(!(USER&&USER.kind==='teacher')){t.hidden=true;t.innerHTML='';return}
+  const h=location.hash||'#/',n=basket().length,on=re=>re.test(h)?'on':'';
+  t.hidden=false;t.innerHTML=`<b>وضع المعلم</b><a class="${on(/^#\/teacher\/edit\/new/)}" href="#/teacher/edit/new">إنشاء امتحان</a><a class="${on(/^#\/teacher\/?$|^#\/teacher\/(results|print|report)/)}" href="#/teacher">الامتحانات والنتائج</a><a class="${on(/^#\/teacher\/(students|s\/)/)}" href="#/teacher/students">الطلاب</a><a class="${on(/^#\/teacher\/(guests|g\/)/)}" href="#/teacher/guests">الضيوف</a><a class="${on(/^#\/teacher\/missed/)}" href="#/teacher/missed">أكثر الأسئلة خطأً</a><span class="sp"></span><a href="#/teacher/edit/new">سلة الامتحان (${n})</a>`}
+addEventListener('hashchange',()=>drawTbar());
+
+/* ===== إحصاء الأسئلة للمعلم ===== */
+let QSTATS=null,QSTATS_AT=0;
+async function loadQStats(force){
+  if(QSTATS&&!force&&Date.now()-QSTATS_AT<120000)return QSTATS;
+  const [p,g]=await Promise.all([db.collection('progress').get(),db.collection('guests').get()]);
+  const S={};const add=doc=>{const P=doc.p||{};for(const [lk,m] of Object.entries(P)){const i=+lk.slice(1);for(const [n,v] of Object.entries(m||{})){const k=i+'_'+n;const st=S[k]||(S[k]={n:0,ok:0,shown:0,opt:[0,0,0,0,0,0]});
+    const q=bankQ(k);if(!q)continue;st.n++;if(v===true){st.ok++;st.opt[q.a]++}else if(typeof v==='number'&&v>=0){st.opt[v]++}else if(v==='shown')st.shown++}}};
+  p.docs.forEach(d=>add(d.data()));g.docs.forEach(d=>add(d.data()));
+  QSTATS=S;QSTATS_AT=Date.now();return S}
+async function fillQStats(i,q,force){
+  const box=$('tstats');if(!box)return;
+  try{const S=await loadQStats(force);if(!$('tstats'))return;const st=S[qid(i,q.n)];
+    if(!st||!st.n){box.innerHTML=`<h3>إحصاء السؤال</h3><p class="small muted" style="margin:0">لم يُجب أحد عن هذا السؤال بعد.</p>`;return}
+    const wrong=st.n-st.ok-st.shown,max=Math.max(1,...st.opt);
+    box.innerHTML=`<div class="row" style="margin-bottom:6px"><h3 class="sp" style="margin:0">إحصاء السؤال</h3><button class="btn sm ghost" onclick="fillQStats(${i},DATA[${i}].q[PR.k],true)">تحديث</button></div>
+    <p style="margin:0 0 10px;font-weight:800">أجاب عنه ${st.n} · صحيح ${st.ok} (${Math.round(st.ok/st.n*100)}%) · خطأ ${wrong}${st.shown?` · عرض الحل ${st.shown}`:''}</p>
+    <div class="bars">${q.o.map((o,j)=>`<div class="bar ${j===q.a?'k':''}"><span>(${LET[j]})</span><span class="t"><i style="width:${Math.round(st.opt[j]/max*100)}%"></i></span><span>${st.opt[j]} ${j===q.a?'✓':''}</span></div>`).join('')}</div>
+    <p class="small muted" style="margin:8px 0 0">من تدريب الطلاب والضيوف. أوّل اختيار لكل طالب فقط.</p>`;
+  }catch(x){console.error(x);box.innerHTML='<h3>إحصاء السؤال</h3><p class="small muted" style="margin:0">تعذّر تحميل الإحصاء.</p>'}
+}
+
 /* ===== الرأس ===== */
 function drawWho(){
   const w=$('who');
+  document.documentElement.dataset.role=USER&&USER.kind==='teacher'?'teacher':'';drawTbar();
   if(USER&&USER.kind==='teacher')w.innerHTML=`<b>المعلم</b><a href="#/teacher">بوابة المعلم</a><button onclick="logout()">خروج</button>`;
   else if(USER&&USER.kind==='student')w.innerHTML=`<b>${esc(USER.name?USER.name+' · ':'')}${USER.num}</b><button onclick="logout()">خروج</button>`;
   else if((USER&&USER.kind==='anon')||store.get('nasser-guest',false))w.innerHTML=`<b>ضيف · ${esc((USER&&USER.name)||store.get('nasser-guest-name',''))}</b><a href="#/login">تسجيل الدخول</a>`;
@@ -330,7 +359,7 @@ function drawEditor(){
   ${e.fields.length<6?`<div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" onclick="syncEd();ED.fields.push({label:'الصف',req:true});drawEditor()">+ الصف</button><button type="button" class="btn sm ghost" onclick="syncEd();ED.fields.push({label:'الشعبة',req:true});drawEditor()">+ الشعبة</button><button type="button" class="btn sm ghost" onclick="syncEd();ED.fields.push({label:'حقل جديد',req:false});drawEditor()">+ حقل آخر</button></div>`:''}</div>
   </div></section>
   <section class="card"><div class="modal-head"><h2>الأسئلة (${e.qs.length})</h2><p>من 1 إلى 50 سؤالًا: اختر عشوائيًا من الدروس، أو أضف سؤالًا بعينه، أو اكتب سؤالك.</p></div>
-  <div class="form"><div class="group-h">إضافة أسئلة عشوائية من البنك</div>${lessonPicker('xl',[],true)}
+  <div class="form">${basket().length?`<div class="notice row" style="margin:0"><span class="sp">في سلة الامتحان ${qCount(basket().length)} اخترتها من صفحات التدريب.</span><button type="button" class="btn sm" onclick="addBasket()">أضفها إلى الامتحان</button><button type="button" class="btn sm ghost" onclick="store.set('nasser-basket',[]);drawTbar();syncEd();drawEditor()">تفريغ السلة</button></div>`:''}<div class="group-h">إضافة أسئلة عشوائية من البنك</div>${lessonPicker('xl',[],true)}
   <div class="row"><input type="number" id="xc" min="1" max="50" value="10" style="width:110px"><button type="button" class="btn" onclick="addRandom()">أضف أسئلة عشوائية</button></div>
   <div class="group-h">إضافة سؤال محدد من البنك</div>
   <div class="row"><select id="xbl" style="max-width:360px">${DATA.map((d,i)=>mcqOf(i).length?`<option value="${i}">${esc(d.l)}</option>`:'').join('')}</select><input type="number" id="xbn" min="1" placeholder="رقم السؤال" style="width:130px"><button type="button" class="btn" onclick="addOne()">أضف</button></div>
@@ -348,6 +377,7 @@ function drawEditor(){
 }
 function syncEd(){if(!$('xt'))return;Object.assign(ED,{title:$('xt').value.trim(),sec:$('xs').value.trim(),pw:$('xp').value.trim(),dur:+$('xd').value||30,nav:$('xn').value,shuffleQ:$('xq').checked,shuffleO:$('xo').checked,showScore:$('xr1').checked,showReview:$('xr2').checked})}
 function bankToQ(id){const q=bankQ(id);return {id:'b'+id,src:`${DATA[q.lesson].l} · سؤال ${q.n}`,p:q.p,o:q.o,a:q.a,x:q.x||[]}}
+function addBasket(){syncEd();const have=new Set(ED.qs.map(q=>q.id));let added=0;for(const id of basket()){if(ED.qs.length>=50)break;if(have.has('b'+id)||!bankQ(id))continue;ED.qs.push(bankToQ(id));added++}store.set('nasser-basket',[]);drawTbar();toast('أُضيف '+qCount(added));drawEditor()}
 function addRandom(){syncEd();const L=checkedLessons('xl');const n=Math.max(1,Math.min(50,+$('xc').value||10));if(!L.length){$('xerr').textContent='اختر درسًا.';return}
   const have=new Set(ED.qs.map(q=>q.id));const pool=[];L.forEach(i=>mcqOf(i).forEach(q=>{if(!have.has('b'+qid(i,q.n)))pool.push(qid(i,q.n))}));
   const room=50-ED.qs.length;if(room<=0){$('xerr').textContent='الحد الأقصى 50 سؤالًا.';return}

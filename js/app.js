@@ -8,8 +8,8 @@ const CFG={
 };
 const LET=['أ','ب','ج','د','هـ','و'];
 const UNITS=[
-  {s:'النصوص',num:'الوحدة الأولى',title:'النصوص الأدبية',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h14a4 4 0 0 1 4 4v24a3 3 0 0 0-3-3H8z" stroke="#0f1c3f"/><path d="M40 10H30a4 4 0 0 0-4 4v24a3 3 0 0 1 3-3h11z" stroke="#0f1c3f"/><path class="unit-curve" d="M12 18h8M12 24h8M31 18h6M31 24h6" stroke="#ff6a13"/><circle cx="36" cy="31" r="2.6" fill="#2a6df0" stroke="none"/></svg>'},
-  {s:'القواعد',num:'الوحدة الثانية',title:'القواعد النحوية',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 34c4-12 8-18 14-18s10 6 14 18" stroke="#ff6a13"/><path d="M6 38h36" stroke="#0f1c3f"/><path d="M14 12h20" stroke="#0f1c3f"/><circle cx="24" cy="16" r="2.8" fill="#2a6df0" stroke="none"/></svg>'}
+  {s:'النصوص',num:'الوحدة الأولى',title:'النصوص الأدبية',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h14a4 4 0 0 1 4 4v24a3 3 0 0 0-3-3H8z" stroke="#0f1c3f"/><path d="M40 10H30a4 4 0 0 0-4 4v24a3 3 0 0 1 3-3h11z" stroke="#0f1c3f"/><path class="unit-curve" d="M12 18h8M12 24h8M31 18h6M31 24h6" style="stroke:var(--orange)"/><circle cx="36" cy="31" r="2.6" fill="#2a6df0" stroke="none"/></svg>'},
+  {s:'القواعد',num:'الوحدة الثانية',title:'القواعد النحوية',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 34c4-12 8-18 14-18s10 6 14 18" style="stroke:var(--orange)"/><path d="M6 38h36" stroke="#0f1c3f"/><path d="M14 12h20" stroke="#0f1c3f"/><circle cx="24" cy="16" r="2.8" fill="#2a6df0" stroke="none"/></svg>'}
 ];
 let DATA=[], QIDX={};
 const $=id=>document.getElementById(id);
@@ -30,7 +30,7 @@ const qCount=n=>plural(n,'سؤال واحد','سؤالان','أسئلة','سؤا
 const attCount=n=>n===0?'لا محاولات':plural(n,'محاولة واحدة','محاولتان','محاولات','محاولة');
 const stuCount=n=>n===0?'لا طلاب':plural(n,'طالب واحد','طالبان','طلاب','طالبًا');
 const lessonCount=n=>plural(n,'درس واحد','درسان','دروس','درسًا');
-function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;background:#0f1c3f;color:#fff;border:2px solid #ff6a13;box-shadow:4px 4px 0 #ff6a13;padding:10px 18px;font-weight:800;max-width:90vw';document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2600)}
+function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;background:#0f1c3f;color:#fff;border:2px solid var(--orange);box-shadow:4px 4px 0 var(--orange);padding:10px 18px;font-weight:800;max-width:90vw';document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2600)}
 function download(name,text,type){const b=new Blob([text],{type:type||'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ===== الوضع الداكن ===== */
@@ -100,7 +100,7 @@ function home(){
   <div class="row" style="margin-top:16px"><a class="btn" href="#/self">إنشاء امتحان</a><a class="btn primary" href="#/sheet">إنشاء ورقة تدريب</a></div></section>
   <section class="more">
     ${moreTile('الدوسية','دوسية الناصر في اللغة العربية',CFG.dossierUrl,'<path d="M10 6h16l8 8v28H10z"/><path d="M26 6v8h8M16 22h12M16 28h12M16 34h8"/>')}
-    ${moreTile('الشروحات','شروحات الدروس بالفيديو',CFG.lessonsUrl,'<rect x="6" y="10" width="36" height="24"/><path d="M20 17v10l9-5z" fill="#ff6a13"/><path d="M16 40h16M24 34v6"/>')}
+    ${moreTile('الشروحات','شروحات الدروس بالفيديو',CFG.lessonsUrl,'<rect x="6" y="10" width="36" height="24"/><path d="M20 17v10l9-5z" style="fill:var(--orange)"/><path d="M16 40h16M24 34v6"/>')}
     ${moreTile('تواصل معنا','حسابات المعلم على مواقع التواصل',CFG.socialUrl,'<circle cx="12" cy="24" r="5"/><circle cx="36" cy="12" r="5"/><circle cx="36" cy="36" r="5"/><path d="M16.5 21.6l15-7.2M16.5 26.4l15 7.2"/>')}
   </section>
   <div class="features"><span>أسئلة البنك مع توضيح الحلّ</span><span>امتحان من 1 إلى 100 سؤال</span><span>أوراق تدريب وتقارير PDF</span></div>`;
@@ -123,7 +123,9 @@ route(/^#\/u\/(\d+)(?:\/(\d+))?(?:\/(\d+))?/,(u,i,k)=>{
   drawPractice(true);
 });
 function drawPractice(full){
-  const {u,i,k,p}=PR, d=DATA[i], q=d.q[k], ans=p[q.n], isExt=q.k==='ext';
+  const {u,i,k,p}=PR, d=DATA[i], q=d.q[k], isExt=q.k==='ext';
+  const T=typeof USER!=='undefined'&&USER&&USER.kind==='teacher';
+  const ans=T?(isExt?'ok':'teacher'):p[q.n];
   document.title=d.l+' — الناصر في اللغة العربية';
   const st=lessonStats(i,p), bad=Object.values(p).filter(v=>typeof v==='number'||v==='shown').length;
   let h=`<section class="hero"><h1 class="teacher-heading">موقع تعليمي تفاعلي · إعداد المعلم ${esc(CFG.teacher)}</h1><div class="eyebrow">${rich(d.l)}</div>
@@ -134,7 +136,7 @@ function drawPractice(full){
   <input class="search" id="qsearch" type="search" placeholder="ابحث عن كلمة أو رقم سؤال…" value="${esc(PR.filter)}">
   <div class="qgrid" id="qgrid"></div></aside>
   <section class="practice"><div class="practice-head"><h2>${rich(d.l)}</h2><span class="badge">السؤال ${q.n} من ${d.q.length}</span></div>
-  <div class="problem"><div class="problem-top"><span>${isExt?'نصّ للاستخراج':'سؤال '+q.n}</span>${PR.only?'<span class="chip warn">مراجعة الأخطاء</span>':''}</div>
+  <div class="problem"><div class="problem-top"><span>${isExt?'نصّ للاستخراج':'سؤال '+q.n}</span>${PR.only?'<span class="chip warn">مراجعة الأخطاء</span>':''}${T?'<span class="teacher-note">نسخة المعلم</span>':''}</div>
   <div class="q-text">${isExt?`<p class="q">${rich(q.t)}</p>`:''}${parts(q.p)}</div>`;
   if(isExt){
     if(q.tk&&q.tk.length)h+=`<p style="margin:12px 0 0;font-weight:900;color:var(--accent)">استخرجْ من النصِّ:</p><ul class="tk">${q.tk.map((t,j)=>`<li><b>${['أ','ب','ج','د','هـ','و','ز','ح','ط','ي'][j]})</b>${rich(t)}</li>`).join('')}</ul>`;
@@ -143,19 +145,22 @@ function drawPractice(full){
     h+=`<div class="choices ${isLong(q.o)?'long':''}">${q.o.map((o,j)=>{let c='';if(ans!==undefined){if(j===q.a)c='correct';else if(ans===j)c='wrong'}return `<button class="choice ${c}" ${ans!==undefined?'disabled':''} onclick="pick(${j})"><span class="letter">${LET[j]}</span><span>${optText(o)}</span></button>`}).join('')}</div>`;
     if(ans===true)h+=`<div class="feedback good">إجابة صحيحة، أحسنت!</div>`;
     else if(typeof ans==='number'){h+=`<div class="feedback bad">إجابة خاطئة. الإجابة الصحيحة: (${LET[q.a]}) ${optText(q.o[q.a])}</div>`;if(q.x&&q.x.length)h+=`<div class="explain"><h3>توضيح الحلّ</h3>${q.x.map(xline).join('')}</div>`}
-    else if(ans==='shown'){h+=`<div class="explain"><h3>الحلّ</h3><p>الإجابة الصحيحة: (${LET[q.a]}) ${optText(q.o[q.a])}</p>${(q.x||[]).map(xline).join('')}</div>`}
+    else if(ans==='shown'||ans==='teacher'){h+=`<div class="explain"><h3>${ans==='teacher'?'الإجابة وتوضيح الحلّ':'الحلّ'}</h3><p>الإجابة الصحيحة: (${LET[q.a]}) ${optText(q.o[q.a])}</p>${(q.x||[]).map(xline).join('')}</div>`}
+    if(T)h+=`<div class="tstats" id="tstats"><h3>إحصاء السؤال</h3><p class="small muted" style="margin:0">جارٍ التحميل…</p></div>`;
   }
-  h+=`</div><div class="practice-actions"><span class="info">أجبت عن <b>${st.d}</b> من ${qCount(d.q.length)} في هذا الدرس</span>
-   ${isExt&&!ans?`<button class="btn primary" onclick="reveal()">اعرض الإجابة</button>`:''}
+  h+=`</div><div class="practice-actions"><span class="info">${T?'نسخة المعلم: الإجابة والتوضيح ظاهران ولا يُسجَّل تقدّم.':`أجبت عن <b>${st.d}</b> من ${qCount(d.q.length)} في هذا الدرس`}</span>
+   ${isExt&&!ans&&!T?`<button class="btn primary" onclick="reveal()">اعرض الإجابة</button>`:''}
    ${!isExt&&ans===undefined?`<button class="btn" onclick="showSol()">اعرض الحل</button>`:''}
+   ${T&&!isExt?`<button class="btn ${inBasket(qid(i,q.n))?'ghost':'primary'}" onclick="toggleBasket('${qid(i,q.n)}')">${inBasket(qid(i,q.n))?'✓ في سلة الامتحان (إزالة)':'أضف إلى امتحان'}</button>`:''}
    <button class="btn" onclick="step(-1)">→ السابق</button><button class="btn primary" onclick="step(1)">التالي ←</button></div>
-  <div class="mini-row"><div class="mini"><small>نتيجتك في هذا الدرس</small>${st.ext?`<strong>${st.d} / ${d.q.length}</strong> نماذج راجعتها`:`<strong>${st.o} / ${st.d}</strong> إجابات صحيحة`}</div>
+  ${T?'':`<div class="mini-row"><div class="mini"><small>نتيجتك في هذا الدرس</small>${st.ext?`<strong>${st.d} / ${d.q.length}</strong> نماذج راجعتها`:`<strong>${st.o} / ${st.d}</strong> إجابات صحيحة`}</div>
   <div class="mini row" style="gap:8px"><span class="sp small muted">${PR.only?'تعرض الآن أسئلتك الخاطئة فقط.':'راجع أخطاءك أو ابدأ الدرس من جديد.'}</span>
-  ${bad||PR.only?`<button class="btn sm" onclick="wrongOnly()">${PR.only?'كل الأسئلة':'أخطائي فقط ('+bad+')'}</button>`:''}<button class="btn sm ghost" id="resetBtn" onclick="resetLesson()">إعادة الدرس</button></div></div>
+  ${bad||PR.only?`<button class="btn sm" onclick="wrongOnly()">${PR.only?'كل الأسئلة':'أخطائي فقط ('+bad+')'}</button>`:''}<button class="btn sm ghost" id="resetBtn" onclick="resetLesson()">إعادة الدرس</button></div></div>`}
   ${st.ext?'':`<div class="practice-actions"><span class="info">تريد التدريب أو اختبار نفسك؟</span><a class="btn" href="#/sheet?l=${i}">إنشاء ورقة تدريب</a><a class="btn primary" href="#/self?l=${i}">إنشاء امتحان</a></div>`}
   </section></div>`;
   app().innerHTML=h;
   drawGrid();
+  if(T&&!isExt&&typeof fillQStats==='function')fillQStats(i,q);
   $('qsearch').oninput=e=>{PR.filter=e.target.value;drawGrid()};
   if(full)scrollTo(0,0);
 }
@@ -174,6 +179,11 @@ function resetLesson(){const b=$('resetBtn');if(!b.dataset.c){b.dataset.c=1;b.te
   PR.p={};PR.only=null;PROG.p['l'+PR.i]={};saveProg(PR.i);location.hash=`#/u/${PR.u}/${PR.i}/1`}
 function wrongOnly(){const d=DATA[PR.i];if(PR.only){PR.only=null}else{PR.only=d.q.map((q,j)=>typeof PR.p[q.n]==='number'||PR.p[q.n]==='shown'?j:-1).filter(j=>j>=0);if(!PR.only.length){PR.only=null;return}
   PR.only.forEach(j=>delete PR.p[d.q[j].n]);PROG.p['l'+PR.i]=PR.p;saveProg(PR.i);PR.k=PR.only[0];location.hash=`#/u/${PR.u}/${PR.i}/${PR.k+1}`;return}drawPractice(false)}
+
+/* ===== سلة أسئلة الامتحان (للمعلم) ===== */
+const basket=()=>store.get('nasser-basket',[]);
+const inBasket=id=>basket().includes(id);
+function toggleBasket(id){let b=basket();b=b.includes(id)?b.filter(x=>x!==id):b.concat(id);if(b.length>50){toast('الحد الأقصى 50 سؤالًا في الامتحان');return}store.set('nasser-basket',b);toast(b.includes(id)?'أُضيف السؤال إلى سلة الامتحان ('+b.length+')':'أُزيل السؤال من السلة');if(typeof drawTbar==='function')drawTbar();drawPractice(false)}
 
 /* ===== اختيار الدروس (مشترك) ===== */
 function lessonPicker(name,sel,onlyMcq){
