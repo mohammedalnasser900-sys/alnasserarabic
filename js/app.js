@@ -319,7 +319,9 @@ function sheetHtml(title,sub,qsx,mode,extra){
 }
 
 /* ===== التشغيل ===== */
-fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;DATA.forEach((L,i)=>L.q.forEach(q=>{QIDX[qid(i,q.n)]={...q,lesson:i}}));
+const domReady=new Promise(r=>document.readyState==='loading'?addEventListener('DOMContentLoaded',()=>r(),{once:true}):r());
+// ننتظر تحميل كل السكربتات (ومنها cloud.js) قبل الإقلاع حتى لا تُتخطّى واجهة الدخول
+Promise.all([fetch('data.json').then(r=>r.json()),domReady]).then(([d])=>{DATA=d;DATA.forEach((L,i)=>L.q.forEach(q=>{QIDX[qid(i,q.n)]={...q,lesson:i}}));
   addEventListener('hashchange',render);
   if(typeof cloudBoot==='function')cloudBoot(render);else render();
 }).catch(e=>{console.error(e);app().innerHTML='<p style="text-align:center;padding:40px">تعذّر تحميل الأسئلة. أعد تحميل الصفحة.</p>'});
