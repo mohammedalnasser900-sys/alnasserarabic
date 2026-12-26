@@ -10,8 +10,8 @@ const CFG={
 };
 const LET=['أ','ب','ج','د','هـ','و'];
 const UNITS=[
-  {s:'النصوص',num:'الوحدة الأولى',title:'النصوص الأدبية',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 40h18" stroke="#0f1c3f"/><path d="M9 34h10" stroke="#0f1c3f"/><path d="M40 7c-11 1-19 8-22 19l-2 8 7-3c10-4 15-12 17-24z" stroke="#0f1c3f"/><path class="unit-curve" d="M16 34l14-17M24 22h7" style="stroke:var(--orange)"/><circle cx="32" cy="40" r="2.6" fill="#2a6df0" stroke="none"/></svg>'},
-  {s:'القواعد',num:'الوحدة الثانية',title:'القواعد النحوية',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="6" width="14" height="9" rx="2" stroke="#0f1c3f"/><rect x="5" y="31" width="14" height="9" rx="2" stroke="#0f1c3f"/><rect x="29" y="31" width="14" height="9" rx="2" stroke="#0f1c3f"/><path class="unit-curve" d="M24 15v6M12 31v-5h24v5" style="stroke:var(--orange)"/><circle cx="24" cy="24" r="2.6" fill="#2a6df0" stroke="none"/></svg>'}
+  {s:'النصوص',num:'الوحدة الأولى',title:'النصوص',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 40h18" stroke="#0f1c3f"/><path d="M9 34h10" stroke="#0f1c3f"/><path d="M40 7c-11 1-19 8-22 19l-2 8 7-3c10-4 15-12 17-24z" stroke="#0f1c3f"/><path class="unit-curve" d="M16 34l14-17M24 22h7" style="stroke:var(--orange)"/><circle cx="32" cy="40" r="2.6" fill="#2a6df0" stroke="none"/></svg>'},
+  {s:'القواعد',num:'الوحدة الثانية',title:'القواعد',icon:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="6" width="14" height="9" rx="2" stroke="#0f1c3f"/><rect x="5" y="31" width="14" height="9" rx="2" stroke="#0f1c3f"/><rect x="29" y="31" width="14" height="9" rx="2" stroke="#0f1c3f"/><path class="unit-curve" d="M24 15v6M12 31v-5h24v5" style="stroke:var(--orange)"/><circle cx="24" cy="24" r="2.6" fill="#2a6df0" stroke="none"/></svg>'}
 ];
 let DATA=[], QIDX={};
 const $=id=>document.getElementById(id);
