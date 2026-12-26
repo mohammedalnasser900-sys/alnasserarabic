@@ -96,26 +96,36 @@ function needGate(h){
   return !/^#\/(teacher|login)/.test(h);
 }
 let gateNext='#/';
+function welcome(form){
+  const n=DATA.reduce((a,L)=>a+L.q.length,0);
+  return `<section class="welcome"><aside class="w-teacher"><span class="w-pat" aria-hidden="true"></span>
+  <div class="w-photo"><span class="w-arch"></span><img src="teacher.webp" alt="الأستاذ ${esc(CFG.teacher)}"></div>
+  <div class="w-info"><div class="w-kicker">الناصر في اللغة العربية</div><h1>الأستاذ ${esc(CFG.teacher)}</h1>
+  <div class="w-pills"><span class="on">بنك الأسئلة</span><span>الفصل الأول</span><span>توجيهي 2010</span></div>
+  <ul class="w-feat"><li><b>${n}</b> سؤالًا في النصوص والقواعد مع توضيح الحلّ</li><li>امتحانات بوقت محدد وأوراق تدريب للطباعة</li><li>تقدّمك محفوظ، وتكمل من حيث توقّفت</li></ul>
+  <div class="w-contact"><a href="tel:${esc(CFG.phone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg><span dir="ltr">${esc(CFG.phone)}</span></a>
+  <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>${esc(CFG.address)}</span></div></div>
+  </aside>${form}</section>`}
 function gateView(h){
   gateNext=h&&h!=='#/'&&h!=='#'?h:'#/';
   if((USER&&USER.kind==='anon')||store.get('nasser-guest',false)){guestNameView();return}
-  app().innerHTML=`<section class="card gate"><div class="modal-head"><h2>أهلًا بك في الناصر في اللغة العربية</h2><p>إعداد الأستاذ ${esc(CFG.teacher)}</p></div>
+  app().innerHTML=welcome(`<section class="card gate"><div class="modal-head"><h2>أهلًا بك</h2><p>ادخل بحسابك، أو تابع كضيف.</p></div>
   <form class="form" onsubmit="doLogin(event)"><div class="field"><label>اسم المستخدم</label><input type="text" id="lu" inputmode="numeric" autocomplete="username" required dir="ltr" style="text-align:center"></div>
   <div class="field"><label>كلمة المرور</label><input type="password" id="lp" inputmode="numeric" autocomplete="current-password" required dir="ltr" style="text-align:center"></div>
   <button class="btn primary">تسجيل الدخول</button><div class="err" id="le">${esc(loginMsg)}</div></form>
   <div class="gate-or"><span>أو</span></div>
   <button class="btn" style="width:100%" onclick="guestNameView()">الدخول كضيف</button>
   <p class="small muted" style="margin:10px 0 0;text-align:center">يُحفظ تقدّم الضيف ونتائجه، ويكمل من نفس الجهاز والمتصفح.</p>
-  <p class="small muted" style="margin:14px 0 0;text-align:center">أنت المعلم؟ <a href="#/teacher">بوابة المعلم</a></p></section>`;
+  <p class="small muted" style="margin:14px 0 0;text-align:center">أنت المعلم؟ <a href="#/teacher">بوابة المعلم</a></p></section>`);
   loginMsg='';scrollTo(0,0);setTimeout(()=>{const u=$('lu');if(u&&innerWidth>700)u.focus()},50);
 }
 function guestNameView(){
   const back=!((USER&&USER.kind==='anon')||store.get('nasser-guest',false));
-  app().innerHTML=`<section class="card gate"><div class="modal-head"><h2>الدخول كضيف</h2><p>اكتب اسمك ليعرفك المعلم ويُحفظ تقدّمك باسمك.</p></div>
+  app().innerHTML=welcome(`<section class="card gate"><div class="modal-head"><h2>الدخول كضيف</h2><p>اكتب اسمك ليعرفك المعلم ويُحفظ تقدّمك باسمك.</p></div>
   <form class="form" onsubmit="event.preventDefault();enterGuest()"><div class="field"><label>اسمك الكامل</label><input type="text" id="gname" autocomplete="name" placeholder="الاسم واسم العائلة" value="${esc((USER&&USER.name)||store.get('nasser-guest-name',''))}"></div>
   <button class="btn primary" style="width:100%" id="gbtn">متابعة</button><div class="err" id="gerr"></div></form>
   <p class="small muted" style="margin:4px 0 0;text-align:center">يُحفظ تقدّمك ونتائجك، وتكمل من نفس الجهاز والمتصفح.</p>
-  ${back?`<p class="small" style="margin:14px 0 0;text-align:center"><a href="#" onclick="event.preventDefault();gateView(gateNext)">→ رجوع إلى تسجيل الدخول</a></p>`:''}</section>`;
+  ${back?`<p class="small" style="margin:14px 0 0;text-align:center"><a href="#" onclick="event.preventDefault();gateView(gateNext)">→ رجوع إلى تسجيل الدخول</a></p>`:''}</section>`);
   scrollTo(0,0);setTimeout(()=>{const g=$('gname');if(g)g.focus()},50);
 }
 async function enterGuest(){const nm=(($('gname')&&$('gname').value)||'').trim().replace(/\s+/g,' ');

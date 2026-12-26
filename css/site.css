@@ -220,6 +220,29 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--panel);font-size:
 
 /* ===== الدخول ===== */
 .gate{max-width:460px;margin:44px auto 40px}
+/* ===== الواجهة الأولى ===== */
+.welcome{display:grid;grid-template-columns:1.15fr 1fr;max-width:1080px;margin:40px auto 44px;border:2px solid #0f1c3f;box-shadow:9px 9px 0 #ff6a13;background:var(--panel)}
+.welcome .gate{max-width:none;margin:0;border:0;box-shadow:none;padding:24px 30px 28px}
+.welcome .gate .modal-head{margin:-24px -30px 24px;padding:20px 30px}
+.w-teacher{position:relative;overflow:hidden;background:#0f1c3f;color:#f4efe7;display:flex;flex-direction:column}
+.w-pat{position:absolute;inset:0;opacity:.07;background:repeating-linear-gradient(-28deg,#e8dfd2 0 2px,transparent 2px 26px)}
+.w-photo{position:relative;height:300px;display:flex;justify-content:center;align-items:flex-end;margin-top:26px}
+.w-photo .w-arch{position:absolute;bottom:0;width:210px;height:250px;background:#ff6a13;border-radius:105px 105px 0 0;box-shadow:0 0 0 6px rgba(255,106,19,.18)}
+.w-photo img{position:relative;height:300px;display:block}
+.w-info{position:relative;padding:22px 30px 28px;border-top:6px solid #ff6a13;background:linear-gradient(#0f1c3f,#0b1631)}
+.w-kicker{color:#4de3c1;font-size:13px;font-weight:800;letter-spacing:.3px}
+.w-info h1{margin:2px 0 10px;font-size:clamp(28px,3.2vw,40px);font-weight:900;line-height:1.35;color:#fff}
+.w-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.w-pills span{border:1px solid #52617b;background:#182849;padding:2px 12px;font-size:13px;font-weight:700}
+.w-pills span.on{background:#ff6a13;border-color:#ff6a13;color:#0f1c3f}
+.w-feat{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px;font-size:15px;color:#e8dfd2}
+.w-feat li{position:relative;padding-right:20px}
+.w-feat li::before{content:'';position:absolute;right:0;top:.72em;width:10px;height:10px;background:#ff6a13;transform:skewX(-28deg)}
+.w-feat b{color:#ffa064}
+.w-contact{display:flex;gap:10px 18px;flex-wrap:wrap;border-top:1px solid #26365a;padding-top:14px;font-weight:700;font-size:15px}
+.w-contact a,.w-contact span{display:inline-flex;align-items:center;gap:8px;color:#f4efe7;text-decoration:none}
+.w-contact svg{width:18px;height:18px;fill:#4de3c1;flex:none}
+@media(max-width:860px){.welcome{grid-template-columns:1fr;margin:24px auto 32px}.w-photo{height:190px;margin-top:14px}.w-photo img{height:190px}.w-photo .w-arch{width:130px;height:155px}.w-info{padding:14px 18px 18px}.w-feat{display:none}.w-info h1{font-size:26px;margin-bottom:8px}.welcome .gate{padding:18px 18px 22px}.welcome .gate .modal-head{margin:-18px -18px 18px;padding:14px 18px}}
 .gate .form .btn{width:100%}
 .gate-or{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-weight:800}
 .gate-or::before,.gate-or::after{content:'';flex:1;height:2px;background:var(--line)}
