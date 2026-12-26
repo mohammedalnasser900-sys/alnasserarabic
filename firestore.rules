@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.token.email == 'mohammedalnasser900@gmail.com' && request.auth.token.email_verified == true; }
+    function me(n) { return request.auth != null && request.auth.token.email == ('s' + n + '@alnasser-students.app'); }
+    function active(n) { return get(/databases/$(database)/documents/students/$(n)).data.active == true; }
+    function examOf(id) { return get(/databases/$(database)/documents/exams/$(id)).data; }
+
+    match /meta/{d} { allow read, write: if admin(); }
+    match /students/{n} {
+      allow read: if admin() || me(n);
+      allow create, delete: if admin();
+      allow update: if admin() || (me(n) && resource.data.active == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'stats', 'total']));
+    }
+    match /progress/{n} {
+      allow read, write: if admin() || (me(n) && active(n));
+    }
+
+    // امتحانات المعلم
+    match /exams/{id} {
+      allow read: if admin() || resource.data.status == 'published';
+      allow write: if admin();
+    }
+    match /examSecrets/{id} { allow read, write: if admin(); }
+    match /examPapers/{pk} {
+      allow get: if request.auth != null;
+      allow list, write: if admin();
+    }
+    match /attempts/{a} {
+      allow read: if admin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'active'
+        && request.resource.data.startedAt == request.time
+        && request.resource.data.examId is string
+        && request.resource.data.paperKey is string
+        && request.resource.data.paperKey.matches(request.resource.data.examId + '_[0-9a-f]{64}')
+        && exists(/databases/$(database)/documents/examPapers/$(request.resource.data.paperKey))
+        && examOf(request.resource.data.examId).status == 'published'
+        && request.resource.data.durationSec == examOf(request.resource.data.examId).dur
+        && (request.resource.data.acct == null || me(request.resource.data.acct));
+      allow update: if admin() || (request.auth != null
+        && resource.data.uid == request.auth.uid
+        && resource.data.status == 'active'
+        && request.time < resource.data.startedAt + duration.value(resource.data.durationSec + 90, 's')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answers', 'flags', 'pos', 'v', 'savedAt', 'status', 'submittedAt', 'score'])
+        && request.resource.data.status in ['active', 'submitted']);
+      allow delete: if admin();
+    }
+  }
+}
