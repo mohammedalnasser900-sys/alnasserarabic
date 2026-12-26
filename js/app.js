@@ -1,7 +1,7 @@
 'use strict';
 /* الناصر في اللغة العربية — الواجهة: التدريب، الامتحان الذاتي، أوراق التدريب */
 const CFG={
-  teacher:'محمد الخصاونة',
+  teacher:'محمد الناصر الخصاونة',
   phone:'0786270305', address:'إيدون - حي الراهبات',
   instagram:'',            // مثال: 'tchr.alkhasawneh' — يظهر الرابط في الرأس عند تعبئته
   dossierUrl:'', lessonsUrl:'', socialUrl:''
