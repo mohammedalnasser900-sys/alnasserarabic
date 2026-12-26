@@ -502,7 +502,7 @@ route(/^#\/teacher\/guests\/?$/,async()=>{
   if(!teacherGate())return;app().innerHTML=tTabs('gu')+'<p class="muted">جارٍ تحميل الضيوف…</p>';
   try{GUESTS=(await db.collection('guests').get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>toMs(b.lastSeen)-toMs(a.lastSeen));
     const used=GUESTS.filter(g=>(g.total&&g.total.d)||(g.self&&g.self.length));
-    let h=tTabs('gu')+`<section class="card"><div class="row" style="margin-bottom:10px"><h2 class="sp" style="font-size:22px">الضيوف</h2><span class="chip">${used.length} ضيفًا تدرّبوا</span></div>
+    let h=tTabs('gu')+`<section class="card"><div class="row" style="margin-bottom:10px"><h2 class="sp" style="font-size:22px">الضيوف</h2><span class="chip">تدرّب منهم: ${used.length}</span></div>
     <p class="muted" style="margin-top:0">كل جهاز يدخل كضيف يظهر هنا باسمه إن كتبه. الضيوف الذين لم يجيبوا عن أي سؤال مخفيّون.</p>
     <div class="tbl-wrap"><table class="tbl"><tr><th>الاسم</th><th>أول دخول</th><th>آخر نشاط</th><th>أجاب</th><th>صحيح</th><th>النسبة</th><th>امتحن نفسه</th><th></th></tr>
     ${used.map(g=>{const t=g.total||{d:0,o:0};return `<tr><td class="r"><b>${esc(g.name||'ضيف بلا اسم')}</b></td><td>${fmtT(g.created)}</td><td>${fmtT(g.lastSeen)}</td><td>${t.d}</td><td>${t.o}</td><td>${pct(t.o,t.d)}</td><td>${(g.self||[]).length}</td><td><a class="btn sm" href="#/teacher/g/${g.id}">التفاصيل</a></td></tr>`}).join('')||'<tr><td colspan="8">لا يوجد ضيوف تدرّبوا بعد.</td></tr>'}</table></div></section>`;
