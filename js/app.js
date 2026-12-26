@@ -90,7 +90,7 @@ function portal(){
   app().innerHTML=`<div style="height:28px"></div>
   ${teacherCard()}
   <nav class="portal" aria-label="أقسام الموقع">
-   ${ptile('bank','بنك الأسئلة',n+' سؤالًا مع توضيح الحلّ، وامتحانات وأوراق تدريب','#/bank')}
+   ${ptile('bank','بنك الأسئلة',`<span class="p-sem">الفصل الأول</span>${n} سؤالًا مع توضيح الحلّ، وامتحانات وأوراق تدريب`,'#/bank')}
    ${ptile('doss','الدوسية','دوسية الناصر في اللغة العربية',CFG.dossierUrl,true)}
    ${ptile('expl','الشروحات','شروحات الدروس بالفيديو',CFG.lessonsUrl,true)}
    ${ptile('soc','السوشل ميديا','تابع المعلم على مواقع التواصل',social,true)}
