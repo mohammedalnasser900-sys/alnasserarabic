@@ -95,6 +95,14 @@ button{cursor:pointer}
 @media(max-width:1000px){.portal{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.portal{gap:16px}.ptile{padding:18px 10px 16px}.p-ic{width:70px;height:70px}.p-ic svg{width:40px;height:40px}.ptile small{font-size:12px}}
 
+.tcreds{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.tcreds li{position:relative;padding-right:22px;font-size:16px;font-weight:700;line-height:1.7}
+.tcreds li::before{content:'';position:absolute;right:2px;top:.6em;width:11px;height:11px;background:var(--orange);transform:skewX(-28deg)}
+.tshop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--orange);color:#0f1c3f;border:2px solid #0f1c3f;box-shadow:4px 4px 0 #0f1c3f;padding:8px 14px;margin:0 0 14px;font-weight:800}
+.tshop span{display:inline-flex;gap:8px;align-items:center}
+.tshop i{font-style:normal;background:#0f1c3f;color:#fff;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-weight:900}
+@media(max-width:650px){.tcreds li{font-size:14px}}
+
 /* ===== بطاقات الوحدات ===== */
 .unit-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;padding-bottom:36px}
 .unit-card{position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--text);border:2px solid #0f1c3f;background:var(--panel);box-shadow:7px 7px 0 var(--orange);padding:30px;transition:transform .15s,box-shadow .15s}

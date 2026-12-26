@@ -3,6 +3,8 @@
 const CFG={
   teacher:'محمد الناصر الخصاونة',
   phone:'0786270305', address:'إيدون - حي الراهبات',
+  creds:['خبرة 6 سنوات في تدريس التوجيهي','بكالوريوس بتقدير امتياز — جامعة اليرموك','الأول في الدبلوم العالي / أساليب تدريس اللغة العربية — جامعة اليرموك','يدرس الماجستير في الأدب والنقد العربي — جامعة اليرموك','دبلوم عالٍ في التعليم الدامج والتربية الخاصة — جامعة اليرموك'],
+  shops:['الحبار — إشارة النسيم'],
   instagram:'',            // مثال: 'tchr.alkhasawneh' — يظهر الرابط في الرأس عند تعبئته
   dossierUrl:'', lessonsUrl:'', socialUrl:''
 };
@@ -68,7 +70,9 @@ function qs(name){const m=(location.hash.split('?')[1]||'').match(new RegExp('(?
 function teacherCard(){return `<section class="tcard"><div class="tphoto"><span class="tarch"></span><img src="teacher.webp" alt="الأستاذ ${esc(CFG.teacher)}"></div>
   <div class="tinfo"><div class="kicker">إعداد</div><h2>الأستاذ ${esc(CFG.teacher)}</h2>
   <div class="row" style="gap:10px;margin:10px 0 14px"><span class="unit-number">بنك الأسئلة</span><span class="chip">الفصل الأول</span><span class="chip">توجيهي 2010</span></div>
-  <p><b>الهاتف:</b> <a href="tel:${esc(CFG.phone)}" dir="ltr">${esc(CFG.phone)}</a></p><p><b>العنوان:</b> ${esc(CFG.address)}</p></div></section>`}
+  <ul class="tcreds">${CFG.creds.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+  <div class="tshop"><b>الدوسية تُطلب من مكتبة:</b> ${CFG.shops.map((x,i)=>`<span><i>${i+1}</i>${esc(x)}</span>`).join('')}</div>
+  <p><b>الهاتف:</b> <a href="tel:${esc(CFG.phone)}" dir="ltr">${esc(CFG.phone)}</a> &nbsp;·&nbsp; <b>العنوان:</b> ${esc(CFG.address)}</p></div></section>`}
 
 /* ===== البوابة الأولية ===== */
 const PICONS={
