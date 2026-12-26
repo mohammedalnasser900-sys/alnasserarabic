@@ -78,19 +78,15 @@ function needGate(h){
 let gateNext='#/';
 function gateView(h){
   gateNext=h&&h!=='#/'&&h!=='#'?h:'#/';
-  app().innerHTML=`<section class="hero"><h1 class="teacher-heading">أهلًا بك في الناصر في اللغة العربية</h1><div class="eyebrow">إعداد المعلم ${esc(CFG.teacher)}</div>
-  <p>ادخل بحسابك ليُحفظ تقدّمك على أي جهاز، أو ادخل كضيف وتدرّب مباشرة.</p></section>
-  ${teacherCard()}
-  <div class="grid2" style="align-items:start;margin-bottom:28px">
-  <section class="card" style="margin:0"><div class="modal-head"><h2>تسجيل الدخول</h2><p>اسم المستخدم وكلمة السرّ من المعلم.</p></div>
+  app().innerHTML=`<section class="card gate"><div class="modal-head"><h2>أهلًا بك في الناصر في اللغة العربية</h2><p>إعداد الأستاذ ${esc(CFG.teacher)}</p></div>
   <form class="form" onsubmit="doLogin(event)"><div class="field"><label>اسم المستخدم</label><input type="text" id="lu" inputmode="numeric" autocomplete="username" required dir="ltr" style="text-align:center"></div>
-  <div class="field"><label>كلمة السرّ</label><input type="password" id="lp" inputmode="numeric" autocomplete="current-password" required dir="ltr" style="text-align:center"></div>
-  <button class="btn primary">دخول</button><div class="err" id="le">${esc(loginMsg)}</div></form></section>
-  <section class="card" style="margin:0"><div class="modal-head"><h2>الدخول كضيف</h2><p>بلا حساب.</p></div>
-  <p class="muted" style="margin-top:0">تتدرّب على كل أسئلة البنك وتدخل امتحانات المعلم، ويُحفظ تقدّمك على هذا الجهاز فقط.</p>
+  <div class="field"><label>كلمة المرور</label><input type="password" id="lp" inputmode="numeric" autocomplete="current-password" required dir="ltr" style="text-align:center"></div>
+  <button class="btn primary">تسجيل الدخول</button><div class="err" id="le">${esc(loginMsg)}</div></form>
+  <div class="gate-or"><span>أو</span></div>
   <button class="btn" style="width:100%" onclick="enterGuest()">الدخول كضيف</button>
-  <p class="small muted" style="margin:14px 0 0">أنت المعلم؟ <a href="#/teacher">بوابة المعلم</a></p></section></div>`;
-  loginMsg='';scrollTo(0,0);
+  <p class="small muted" style="margin:10px 0 0;text-align:center">الضيف يتدرّب ويدخل الامتحانات، ويُحفظ تقدّمه على هذا الجهاز فقط.</p>
+  <p class="small muted" style="margin:14px 0 0;text-align:center">أنت المعلم؟ <a href="#/teacher">بوابة المعلم</a></p></section>`;
+  loginMsg='';scrollTo(0,0);setTimeout(()=>{const u=$('lu');if(u&&innerWidth>700)u.focus()},50);
 }
 function enterGuest(){store.set('nasser-guest',true);drawWho();const n=gateNext;gateNext='#/';if(location.hash===n)render();else location.hash=n}
 

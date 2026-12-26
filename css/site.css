@@ -219,6 +219,11 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--panel);font-size:
 .review-item.okk h4{color:var(--ok-ink)}
 
 /* ===== الدخول ===== */
+.gate{max-width:460px;margin:44px auto 40px}
+.gate .form .btn{width:100%}
+.gate-or{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-weight:800}
+.gate-or::before,.gate-or::after{content:'';flex:1;height:2px;background:var(--line)}
+@media(max-width:650px){.gate{margin:28px auto}}
 .login-card{max-width:460px;margin:20px auto 40px}
 
 /* ===== التذييل ===== */
