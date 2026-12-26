@@ -5,8 +5,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-12 -12 24 24%22%3E%3Crect x=%22-12%22 y=%22-12%22 width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%231B4444%22/%3E%3Cg fill=%22none%22 stroke=%22%23FDA715%22 stroke-width=%221.8%22%3E%3Crect x=%22-6%22 y=%22-6%22 width=%2212%22 height=%2212%22/%3E%3Crect x=%22-6%22 y=%22-6%22 width=%2212%22 height=%2212%22 transform=%22rotate(45)%22/%3E%3C/g%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>النـاصـر في اللغة العربية — بنك الأسئلة · الفصل الأول</title>
-<meta name="claude:search" content="موقع تدريب تفاعلي لبنك أسئلة اللغة العربية للفصل الأول (جيل 2010): يختار الطالب درسًا من النصوص أو القواعد ويجيب عن أسئلة الاختيار من متعدد واحدًا تلو الآخر، فإن أخطأ ظهرت الإجابة الصحيحة وتوضيح الحل. بألوان خضراء داكنة وكهرمانية وزخرفة نجمة ثمانية، مع عدّاد للصحيح والخطأ ومراجعة الأخطاء.">
-<meta name="description" content="بنك أسئلة اللغة العربية للفصل الأول — جيل 2010 — الأستاذ محمد الخصاونة">
+<meta name="claude:search" content="موقع تدريب تفاعلي لبنك أسئلة اللغة العربية للفصل الأول (توجيهي 2010): يختار الطالب درسًا من النصوص أو القواعد ويجيب عن أسئلة الاختيار من متعدد واحدًا تلو الآخر، فإن أخطأ ظهرت الإجابة الصحيحة وتوضيح الحل. بألوان خضراء داكنة وكهرمانية وزخرفة نجمة ثمانية، مع عدّاد للصحيح والخطأ ومراجعة الأخطاء.">
+<meta name="description" content="بنك أسئلة اللغة العربية للفصل الأول — توجيهي 2010 — الأستاذ محمد الخصاونة">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -136,7 +136,7 @@ function prog(i){return (CLOUD.p&&CLOUD.p['l'+i])||{}}
 function home(){
   let h=`<section class="hero"><svg class="pat" width="100%" height="100%" aria-hidden="true"><defs><pattern id="pp" width="44" height="44" patternUnits="userSpaceOnUse"><g fill="none" stroke="#FDA715" stroke-width="1"><rect x="13" y="13" width="18" height="18"/><rect x="13" y="13" width="18" height="18" transform="rotate(45 22 22)"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#pp)"/></svg>
   <div class="txt"><h1>النـاصـر<span>في اللغة العربية</span></h1>
-  <div class="sub"><span class="pill f">بنك الأسئلة</span><span class="pill">الفصل الأول</span><span class="pill">جيل 2010</span></div>
+  <div class="sub"><span class="pill f">بنك الأسئلة</span><span class="pill">الفصل الأول</span><span class="pill">توجيهي 2010</span></div>
   <div class="who">إعداد <b>الأستاذ محمد الخصاونة</b><br>اختر درسًا وابدأ الإجابة؛ إن أخطأت يظهر لك الحلّ الصحيح وتوضيحه. يُحفَظ تقدّمك في حسابك، فتكمل من حيث توقّفت ومن أي جهاز.</div></div>
   <div class="ph"><div class="arch"></div><img src="teacher.webp" alt="الأستاذ محمد الخصاونة"></div></section>`;
   for(const sec of ['النصوص','القواعد']){
@@ -211,7 +211,6 @@ function err(e){console.error(e);if(String(e.code||'').includes('permission')){a
 function loginView(msg){
   $('who').innerHTML='';
   $('app').innerHTML=`<div class="login"><h1>النـاصـر<span>في اللغة العربية</span></h1>
-  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px"><span class="pill f" style="color:var(--deep)">بنك الأسئلة</span><span class="pill" style="color:var(--teal)">الفصل الأول</span><span class="pill" style="color:var(--teal)">جيل 2010</span></div>
   <p style="margin:10px 0 4px">ادخل باسم المستخدم وكلمة السرّ التي أعطاك إيّاها الأستاذ.</p>
   <form onsubmit="doLogin(event)"><input id="lu" inputmode="numeric" autocomplete="username" placeholder="اسم المستخدم" required>
   <input id="lp" type="password" inputmode="numeric" autocomplete="current-password" placeholder="كلمة السرّ" required>
