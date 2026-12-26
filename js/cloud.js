@@ -1,7 +1,7 @@
 'use strict';
 /* الناصر في اللغة العربية — الحسابات، بوابة المعلم، امتحانات المعلم (Firebase) */
 const FB_CFG={apiKey:"AIzaSyBZmYR24Z1iDg39Y-4HxdXpl0NKHsl2BvA",authDomain:"alnasserarabic.firebaseapp.com",projectId:"alnasserarabic",storageBucket:"alnasserarabic.firebasestorage.app",messagingSenderId:"841073663251",appId:"1:841073663251:web:18e7b22ea4be5976a64ee6"};
-const TEACHER='mohammedalnasser900@gmail.com', DOM='@alnasser-students.app', PWP='alnasser-';
+const TEACHER='mohammedalnasser900@gmail.com', TEACHER_UID='p4aFwEiHoMYZrOG6FWaX3Xn2EtA2', TDOM='@alnasser-teacher.app', DOM='@alnasser-students.app', PWP='alnasser-';
 const FB_OK=typeof firebase!=='undefined';
 if(FB_OK)firebase.initializeApp(FB_CFG);
 const auth=FB_OK?firebase.auth():null, db=FB_OK?firebase.firestore():null;
@@ -82,7 +82,7 @@ function cloudBoot(done){
     PROG={p:store.get('nasser-local-p',{}),w:store.get('nasser-local-w',{})};
     if(user){
       const em=user.email||'';
-      if(em===TEACHER)USER={kind:'teacher',uid:user.uid};
+      if(em===TEACHER||user.uid===TEACHER_UID)USER={kind:'teacher',uid:user.uid};
       else if(em.endsWith(DOM)){
         const u=em.slice(1,-DOM.length);
         try{const st=await db.collection('students').doc(u).get();
@@ -288,10 +288,34 @@ function attemptResult(A,qsx,pol){
    ====================================================================== */
 function teacherGate(){
   if(USER&&USER.kind==='teacher')return true;
-  app().innerHTML=`<section class="hero"><h1 class="teacher-heading">بوابة المعلم</h1><div class="eyebrow">الامتحانات والطلاب والنتائج</div><p>الدخول بحساب جوجل الخاص بالمعلم فقط.</p></section>
-  <section class="card login-card"><div class="modal-head"><h2>دخول المعلم</h2></div><button class="btn primary" style="width:100%" onclick="teacherLogin()">الدخول بحساب جوجل</button><div class="err" id="te"></div></section>`;
+  app().innerHTML=`<section class="card gate"><div class="modal-head"><h2>دخول المعلم</h2><p>بوابة الامتحانات والطلاب والنتائج.</p></div>
+  <form class="form" onsubmit="teacherPwLogin(event)"><div class="field"><label>اسم المستخدم</label><input type="text" id="tu" autocomplete="username" required dir="ltr" style="text-align:center"></div>
+  <div class="field"><label>كلمة المرور</label><input type="password" id="tp" autocomplete="current-password" required dir="ltr" style="text-align:center"></div>
+  <button class="btn primary">دخول</button><div class="err" id="te"></div></form>
+  <p class="small muted" style="margin:6px 0 0;text-align:center"><a href="#" onclick="event.preventDefault();teacherLogin()">أو الدخول بحساب جوجل</a></p></section>`;
   return false;
 }
+function teacherPwLogin(e){e.preventDefault();const u=$('tu').value.trim().toLowerCase(),pw=$('tp').value;$('te').textContent='جارٍ الدخول…';
+  auth.signInWithEmailAndPassword(u+TDOM,pw).catch(()=>{$('te').textContent='اسم المستخدم أو كلمة المرور غير صحيحة.'})}
+/* بيانات دخول المعلم باسم مستخدم: تُربط بحساب المعلم نفسه فيبقى صاحب الصلاحيات */
+function teacherCredCard(){
+  const u=auth.currentUser;if(!u)return '';
+  const pwp=u.providerData.find(p=>p.providerId==='password');
+  const uname=pwp?(pwp.email||'').replace(TDOM,''):'';
+  return `<section class="card"><div class="modal-head"><h2>دخول المعلم باسم مستخدم وكلمة مرور</h2><p>${pwp?'مفعّل باسم المستخدم: <b dir="ltr">'+esc(uname)+'</b>':'غير مفعّل بعد. اكتب اسم المستخدم وكلمة المرور لتفعيله.'}</p></div>
+  <form class="form" onsubmit="saveTeacherCred(event,${pwp?1:0})">${pwp?'':`<div class="field"><label>اسم المستخدم</label><input type="text" id="cu" required dir="ltr" pattern="[A-Za-z0-9._-]{3,40}" value="mohammadalnasser" style="max-width:320px"><small>حروف إنجليزية وأرقام فقط.</small></div>`}
+  <div class="grid2"><div class="field"><label>${pwp?'كلمة المرور الجديدة':'كلمة المرور'}</label><input type="password" id="cp1" required minlength="8" autocomplete="new-password"></div>
+  <div class="field"><label>أعد كتابة كلمة المرور</label><input type="password" id="cp2" required minlength="8" autocomplete="new-password"></div></div>
+  <div class="row"><button class="btn primary">${pwp?'تغيير كلمة المرور':'تفعيل الدخول باسم المستخدم'}</button><span class="err" id="cerr"></span></div></form></section>`}
+async function saveTeacherCred(e,has){e.preventDefault();const er=$('cerr');const p1=$('cp1').value,p2=$('cp2').value;
+  if(p1!==p2){er.textContent='كلمتا المرور غير متطابقتين.';return}
+  if(p1.length<8){er.textContent='كلمة المرور 8 أحرف على الأقل.';return}
+  er.textContent='جارٍ الحفظ…';
+  try{const u=auth.currentUser;
+    if(has)await u.updatePassword(p1);
+    else{const name=$('cu').value.trim().toLowerCase();await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(name+TDOM,p1))}
+    toast(has?'تغيّرت كلمة المرور':'تفعّل دخول المعلم باسم المستخدم');render()}
+  catch(x){console.error(x);er.textContent=x.code==='auth/requires-recent-login'?'لأسباب أمنية: اخرج وادخل من جديد ثم أعد المحاولة.':x.code==='auth/email-already-in-use'||x.code==='auth/credential-already-in-use'?'اسم المستخدم مستخدم من قبل؛ اختر اسمًا آخر.':'تعذّر الحفظ: '+(x.message||x)}}
 function tTabs(on){return `<div class="page-h"><h1>بوابة المعلم</h1></div><nav class="tabs"><a class="${on==='ex'?'on':''}" href="#/teacher">الامتحانات</a><a class="${on==='st'?'on':''}" href="#/teacher/students">الطلاب</a><a class="${on==='gu'?'on':''}" href="#/teacher/guests">الضيوف</a><a class="${on==='mi'?'on':''}" href="#/teacher/missed">أكثر الأسئلة خطأً</a></nav>`}
 let EXAMS=[];
 route(/^#\/teacher\/?$/,async()=>{
@@ -316,6 +340,7 @@ route(/^#\/teacher\/?$/,async()=>{
     const keys=Object.keys(secs).sort((a,b)=>a.localeCompare(b,'ar'));
     h+=keys.length?keys.map(k=>`<section class="card"><h2 style="font-size:22px">${esc(k)}</h2><div class="exam-list">${secs[k].sort((a,b)=>toMs(b.createdAt)-toMs(a.createdAt)).map(item).join('')}</div></section>`).join(''):`<section class="card"><p class="muted">لم تنشئ أي امتحان بعد. اضغط «إنشاء امتحان».</p></section>`;
     if(arch.length)h+=`<details class="card"><summary style="font-weight:900;cursor:pointer">الأرشيف (${arch.length})</summary><div class="exam-list">${arch.map(item).join('')}</div></details>`;
+    h+=teacherCredCard();
     app().innerHTML=h;
   }catch(x){console.error(x);app().innerHTML=tTabs('ex')+`<p class="notice">تعذّر تحميل الامتحانات: ${esc(x.message||x)}</p>`}
 });

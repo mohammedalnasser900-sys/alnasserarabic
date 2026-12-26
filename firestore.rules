@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function admin() { return request.auth != null && request.auth.token.email == 'mohammedalnasser900@gmail.com' && request.auth.token.email_verified == true; }
+    function admin() { return request.auth != null && (request.auth.uid == 'p4aFwEiHoMYZrOG6FWaX3Xn2EtA2' || (request.auth.token.email == 'mohammedalnasser900@gmail.com' && request.auth.token.email_verified == true)); }
     function me(n) { return request.auth != null && request.auth.token.email == ('s' + n + '@alnasser-students.app'); }
     function active(n) { return get(/databases/$(database)/documents/students/$(n)).data.active == true; }
     function examOf(id) { return get(/databases/$(database)/documents/exams/$(id)).data; }
