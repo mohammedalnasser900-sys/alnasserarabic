@@ -2,6 +2,7 @@
 /* الناصر في اللغة العربية — الواجهة: التدريب، الامتحان الذاتي، أوراق التدريب */
 const CFG={
   teacher:'محمد الخصاونة',
+  phone:'0786270305', address:'إيدون - حي الراهبات',
   instagram:'',            // مثال: 'tchr.alkhasawneh' — يظهر الرابط في الرأس عند تعبئته
   dossierUrl:'', lessonsUrl:'', socialUrl:''
 };
@@ -61,12 +62,20 @@ function render(){
 }
 function qs(name){const m=(location.hash.split('?')[1]||'').match(new RegExp('(?:^|&)'+name+'=([^&]*)'));return m?decodeURIComponent(m[1]):null}
 
+
+/* ===== بطاقة المعلم: الصورة والمعلومات ===== */
+function teacherCard(){return `<section class="tcard"><div class="tphoto"><span class="tarch"></span><img src="teacher.webp" alt="الأستاذ ${esc(CFG.teacher)}"></div>
+  <div class="tinfo"><div class="kicker">إعداد</div><h2>الأستاذ ${esc(CFG.teacher)}</h2>
+  <div class="row" style="gap:10px;margin:10px 0 14px"><span class="unit-number">بنك الأسئلة</span><span class="chip">الفصل الأول</span><span class="chip">توجيهي 2010</span></div>
+  <p><b>الهاتف:</b> <a href="tel:${esc(CFG.phone)}" dir="ltr">${esc(CFG.phone)}</a></p><p><b>العنوان:</b> ${esc(CFG.address)}</p></div></section>`}
+
 /* ===== الرئيسية ===== */
 function home(){
   document.title='الناصر في اللغة العربية — إعداد المعلم '+CFG.teacher;
   let h=`<section class="hero"><h1 class="teacher-heading">موقع تعليمي تفاعلي · إعداد المعلم ${esc(CFG.teacher)}</h1>
   <div class="eyebrow">اختر وحدتك وابدأ التدريب</div>
   <p>اختر الوحدة، ثم الدرس والسؤال. أسئلة البنك مع توضيح الحلّ، أوراق تدريب للطباعة، وامتحانات بوقت محدد.</p></section>
+  ${teacherCard()}
   <section class="unit-home" aria-label="اختر الوحدة">`;
   UNITS.forEach((u,ui)=>{
     const ls=DATA.map((d,i)=>[d,i]).filter(([d])=>d.s===u.s);

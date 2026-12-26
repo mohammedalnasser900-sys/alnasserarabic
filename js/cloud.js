@@ -80,6 +80,7 @@ function gateView(h){
   gateNext=h&&h!=='#/'&&h!=='#'?h:'#/';
   app().innerHTML=`<section class="hero"><h1 class="teacher-heading">أهلًا بك في الناصر في اللغة العربية</h1><div class="eyebrow">إعداد المعلم ${esc(CFG.teacher)}</div>
   <p>ادخل بحسابك ليُحفظ تقدّمك على أي جهاز، أو ادخل كضيف وتدرّب مباشرة.</p></section>
+  ${teacherCard()}
   <div class="grid2" style="align-items:start;margin-bottom:28px">
   <section class="card" style="margin:0"><div class="modal-head"><h2>تسجيل الدخول</h2><p>اسم المستخدم وكلمة السرّ من المعلم.</p></div>
   <form class="form" onsubmit="doLogin(event)"><div class="field"><label>اسم المستخدم</label><input type="text" id="lu" inputmode="numeric" autocomplete="username" required dir="ltr" style="text-align:center"></div>
