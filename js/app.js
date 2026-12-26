@@ -87,7 +87,7 @@ function portal(){
   document.title='الناصر في اللغة العربية — المعلم '+CFG.teacher;
   const n=DATA.reduce((a,L)=>a+L.q.length,0);
   const social=CFG.socialUrl||(CFG.instagram?'https://www.instagram.com/'+CFG.instagram+'/':'');
-  app().innerHTML=`<section class="hero"><h1 class="teacher-heading">موقع تعليمي تفاعلي · المعلم ${esc(CFG.teacher)}</h1>
+  app().innerHTML=`<section class="hero"><h1 class="teacher-heading">موقع الأستاذ ${esc(CFG.teacher)} التعليمي</h1>
   <div class="eyebrow">اختر وجهتك</div><p>بنك الأسئلة، والدوسية، والشروحات، وحسابات المعلم في مكان واحد.</p></section>
   ${teacherCard()}
   <nav class="portal" aria-label="أقسام الموقع">
@@ -103,7 +103,7 @@ route(/^#\/bank\/?$/,()=>home());
 /* ===== الرئيسية: بنك الأسئلة ===== */
 function home(){
   document.title='الناصر في اللغة العربية — المعلم '+CFG.teacher;
-  let h=`<section class="hero"><h1 class="teacher-heading">موقع تعليمي تفاعلي · المعلم ${esc(CFG.teacher)}</h1>
+  let h=`<section class="hero"><h1 class="teacher-heading">موقع الأستاذ ${esc(CFG.teacher)} التعليمي</h1>
   <div class="eyebrow">اختر وحدتك وابدأ التدريب</div>
   <p>اختر الوحدة، ثم الدرس والسؤال. أسئلة البنك مع توضيح الحلّ، أوراق تدريب للطباعة، وامتحانات بوقت محدد.</p></section>
   <a class="btn ghost" href="#/" style="margin-bottom:24px">→ البوابة</a>
@@ -153,7 +153,7 @@ function drawPractice(full){
   const ans=T?(isExt?'ok':'teacher'):p[q.n];
   document.title=d.l+' — الناصر في اللغة العربية';
   const st=lessonStats(i,p), bad=Object.values(p).filter(v=>typeof v==='number'||v==='shown').length;
-  let h=`<section class="hero"><h1 class="teacher-heading">موقع تعليمي تفاعلي · المعلم ${esc(CFG.teacher)}</h1><div class="eyebrow">${rich(d.l)}</div>
+  let h=`<section class="hero"><h1 class="teacher-heading">موقع الأستاذ ${esc(CFG.teacher)} التعليمي</h1><div class="eyebrow">${rich(d.l)}</div>
   <p>اختر سؤالًا وأجب عنه؛ إن أخطأت يظهر لك الحلّ الصحيح وتوضيحه. يُحفَظ تقدّمك${typeof USER!=='undefined'&&USER&&USER.kind==='student'?' في حسابك':' على هذا الجهاز'}، فتكمل من حيث توقّفت.</p></section>
   <a class="btn" href="#/bank">العودة إلى اختيار الوحدة</a>
   <nav class="chapter-tabs" aria-label="اختر الدرس">${unitLessons(u).map(j=>`<a class="${j===i?'on':''}" href="#/u/${u}/${j}/${firstOpen(j)+1}">${rich(DATA[j].l)}</a>`).join('')}</nav>
