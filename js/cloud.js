@@ -177,7 +177,9 @@ route(/^#\/login/,()=>{
   <p class="small muted" style="margin:6px 0 0">أنت المعلم؟ <a href="#/teacher">ادخل إلى بوابة المعلم</a></p></section>`;
   loginMsg='';
 });
-function doLogin(e){e.preventDefault();const u=digits($('lu').value),p=digits($('lp').value);$('le').textContent='جارٍ الدخول…';
+function doLogin(e){e.preventDefault();const raw=$('lu').value.trim();
+  if(raw&&!/^[0-9٠-٩]+$/.test(raw)){$('le').textContent='جارٍ الدخول…';auth.signInWithEmailAndPassword(raw.toLowerCase()+TDOM,$('lp').value).catch(()=>{$('le').textContent='اسم المستخدم أو كلمة المرور غير صحيحة.'});return} // المعلم
+  const u=digits($('lu').value),p=digits($('lp').value);$('le').textContent='جارٍ الدخول…';
   auth.signInWithEmailAndPassword('s'+u+DOM,PWP+p).catch(()=>{$('le').textContent='اسم المستخدم أو كلمة السرّ غير صحيحة.'})}
 function teacherLogin(){const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});
   auth.signInWithPopup(g).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){auth.signInWithRedirect(g)}else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){const el=$('te');if(el)el.textContent='تعذّر دخول المعلم، حاول مرة أخرى.'}})}
@@ -303,7 +305,7 @@ function teacherCredCard(){
   const pwp=u.providerData.find(p=>p.providerId==='password');
   const uname=pwp?(pwp.email||'').replace(TDOM,''):'';
   return `<section class="card"><div class="modal-head"><h2>دخول المعلم باسم مستخدم وكلمة مرور</h2><p>${pwp?'مفعّل باسم المستخدم: <b dir="ltr">'+esc(uname)+'</b>':'غير مفعّل بعد. اكتب اسم المستخدم وكلمة المرور لتفعيله.'}</p></div>
-  <form class="form" onsubmit="saveTeacherCred(event,${pwp?1:0})">${pwp?'':`<div class="field"><label>اسم المستخدم</label><input type="text" id="cu" required dir="ltr" pattern="[A-Za-z0-9._-]{3,40}" value="mohammadalnasser" style="max-width:320px"><small>حروف إنجليزية وأرقام فقط.</small></div>`}
+  <form class="form" onsubmit="saveTeacherCred(event,${pwp?1:0})">${pwp?'':`<div class="field"><label>اسم المستخدم</label><input type="text" id="cu" required dir="ltr" pattern="[A-Za-z0-9._-]{3,40}" value="mohammedalnasser" style="max-width:320px"><small>حروف إنجليزية وأرقام فقط.</small></div>`}
   <div class="grid2"><div class="field"><label>${pwp?'كلمة المرور الجديدة':'كلمة المرور'}</label><input type="password" id="cp1" required minlength="8" autocomplete="new-password"></div>
   <div class="field"><label>أعد كتابة كلمة المرور</label><input type="password" id="cp2" required minlength="8" autocomplete="new-password"></div></div>
   <div class="row"><button class="btn primary">${pwp?'تغيير كلمة المرور':'تفعيل الدخول باسم المستخدم'}</button><span class="err" id="cerr"></span></div></form></section>`}
