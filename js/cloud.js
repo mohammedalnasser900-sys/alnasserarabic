@@ -38,7 +38,7 @@ function drawWho(){
   const w=$('who');
   if(USER&&USER.kind==='teacher')w.innerHTML=`<b>المعلم</b><a href="#/teacher">بوابة المعلم</a><button onclick="logout()">خروج</button>`;
   else if(USER&&USER.kind==='student')w.innerHTML=`<b>${esc(USER.name?USER.name+' · ':'')}${USER.num}</b><button onclick="logout()">خروج</button>`;
-  else if((USER&&USER.kind==='anon')||store.get('nasser-guest',false))w.innerHTML=`<b>ضيف${USER&&USER.name?' · '+esc(USER.name):''}</b><a href="#/login">تسجيل الدخول</a>`;
+  else if((USER&&USER.kind==='anon')||store.get('nasser-guest',false))w.innerHTML=`<b>ضيف · ${esc((USER&&USER.name)||store.get('nasser-guest-name',''))}</b><a href="#/login">تسجيل الدخول</a>`;
   else w.innerHTML='';
 }
 function logout(){store.del('nasser-guest');auth.signOut().then(()=>{if(location.hash==='#/')render();else location.hash='#/'})}
@@ -65,7 +65,7 @@ function cloudBoot(done){
       }else if(user.isAnonymous){
         USER={kind:'anon',uid:user.uid,name:store.get('nasser-guest-name','')};
         try{const ref=db.collection('guests').doc(user.uid);const g=await ref.get();
-          if(g.exists){const d=g.data();PROG={p:d.p||{},w:d.w||{},self:d.self||[]};USER.name=d.name||USER.name;ref.update({lastSeen:TS()}).catch(()=>{})}
+          if(g.exists){const d=g.data();PROG={p:d.p||{},w:d.w||{},self:d.self||[]};const nm=d.name||USER.name;USER.name=nm;ref.update(d.name?{lastSeen:TS()}:{lastSeen:TS(),name:nm}).catch(()=>{})}
           else{PROG.self=store.get('nasser-self-hist',[]);await ref.set({name:USER.name,created:TS(),lastSeen:TS(),p:PROG.p,w:PROG.w,self:PROG.self,stats:statsAll(),total:totals()})}
           onProgSave=guestProgSave;onSelfSave=cloudSelfSave;
         }catch(e){console.error(e)}
@@ -88,8 +88,11 @@ function cloudBoot(done){
 
 /* ===== بوابة الدخول: تسجيل الدخول أو الدخول كضيف ===== */
 function needGate(h){
-  if(USER&&(USER.kind==='student'||USER.kind==='teacher'||USER.kind==='anon'))return false;
-  if(store.get('nasser-guest',false))return false;
+  if(USER&&(USER.kind==='student'||USER.kind==='teacher'))return false;
+  if(/^#\/(teacher|login)/.test(h))return false;
+  // الضيف يجب أن يكتب اسمه
+  if(USER&&USER.kind==='anon')return !USER.name;
+  if(store.get('nasser-guest',false))return !store.get('nasser-guest-name','');
   return !/^#\/(teacher|login)/.test(h);
 }
 let gateNext='#/';
@@ -100,16 +103,18 @@ function gateView(h){
   <div class="field"><label>كلمة المرور</label><input type="password" id="lp" inputmode="numeric" autocomplete="current-password" required dir="ltr" style="text-align:center"></div>
   <button class="btn primary">تسجيل الدخول</button><div class="err" id="le">${esc(loginMsg)}</div></form>
   <div class="gate-or"><span>أو</span></div>
-  <div class="field" style="margin-bottom:10px"><label>اسمك <small>(اختياري، ليعرفك المعلم)</small></label><input type="text" id="gname" autocomplete="name"></div>
+  <div class="field" style="margin-bottom:10px"><label>اسمك الكامل</label><input type="text" id="gname" autocomplete="name" placeholder="الاسم واسم العائلة" value="${esc((USER&&USER.name)||store.get('nasser-guest-name',''))}"><small>يظهر اسمك للمعلم مع تقدّمك ونتائجك.</small></div><div class="err" id="gerr"></div>
   <button class="btn" style="width:100%" id="gbtn" onclick="enterGuest()">الدخول كضيف</button>
   <p class="small muted" style="margin:10px 0 0;text-align:center">يُحفظ تقدّم الضيف ونتائجه، ويكمل من نفس الجهاز والمتصفح.</p>
   <p class="small muted" style="margin:14px 0 0;text-align:center">أنت المعلم؟ <a href="#/teacher">بوابة المعلم</a></p></section>`;
   loginMsg='';scrollTo(0,0);setTimeout(()=>{const u=$('lu');if(u&&innerWidth>700)u.focus()},50);
 }
-async function enterGuest(){const nm=($('gname')&&$('gname').value.trim())||'';store.set('nasser-guest-name',nm);store.set('nasser-guest',true);
+async function enterGuest(){const nm=(($('gname')&&$('gname').value)||'').trim().replace(/\s+/g,' ');
+  if(nm.split(' ').length<2||nm.length<5){$('gerr').textContent='اكتب اسمك الكامل: الاسم واسم العائلة على الأقل.';$('gname').focus();return}
+  store.set('nasser-guest-name',nm);store.set('nasser-guest',true);
   const b=$('gbtn');if(b){b.disabled=true;b.textContent='جارٍ الدخول…'}
   const n=gateNext;gateNext='#/';
-  try{if(FB_OK&&!auth.currentUser)await auth.signInAnonymously();else if(FB_OK&&auth.currentUser&&auth.currentUser.isAnonymous&&nm){await db.collection('guests').doc(auth.currentUser.uid).set({name:nm},{merge:true});if(USER)USER.name=nm}}catch(e){console.error(e)}
+  try{if(FB_OK&&!auth.currentUser)await auth.signInAnonymously();else if(FB_OK&&auth.currentUser&&auth.currentUser.isAnonymous){await db.collection('guests').doc(auth.currentUser.uid).set({name:nm},{merge:true});if(USER)USER.name=nm}}catch(e){console.error(e)}
   drawWho();if(location.hash===n)render();else location.hash=n}
 
 /* ===== دخول الطلاب ===== */
