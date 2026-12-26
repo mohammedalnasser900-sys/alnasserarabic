@@ -98,16 +98,25 @@ function needGate(h){
 let gateNext='#/';
 function gateView(h){
   gateNext=h&&h!=='#/'&&h!=='#'?h:'#/';
+  if((USER&&USER.kind==='anon')||store.get('nasser-guest',false)){guestNameView();return}
   app().innerHTML=`<section class="card gate"><div class="modal-head"><h2>أهلًا بك في الناصر في اللغة العربية</h2><p>إعداد الأستاذ ${esc(CFG.teacher)}</p></div>
   <form class="form" onsubmit="doLogin(event)"><div class="field"><label>اسم المستخدم</label><input type="text" id="lu" inputmode="numeric" autocomplete="username" required dir="ltr" style="text-align:center"></div>
   <div class="field"><label>كلمة المرور</label><input type="password" id="lp" inputmode="numeric" autocomplete="current-password" required dir="ltr" style="text-align:center"></div>
   <button class="btn primary">تسجيل الدخول</button><div class="err" id="le">${esc(loginMsg)}</div></form>
   <div class="gate-or"><span>أو</span></div>
-  <div class="field" style="margin-bottom:10px"><label>اسمك الكامل</label><input type="text" id="gname" autocomplete="name" placeholder="الاسم واسم العائلة" value="${esc((USER&&USER.name)||store.get('nasser-guest-name',''))}"><small>يظهر اسمك للمعلم مع تقدّمك ونتائجك.</small></div><div class="err" id="gerr"></div>
-  <button class="btn" style="width:100%" id="gbtn" onclick="enterGuest()">الدخول كضيف</button>
+  <button class="btn" style="width:100%" onclick="guestNameView()">الدخول كضيف</button>
   <p class="small muted" style="margin:10px 0 0;text-align:center">يُحفظ تقدّم الضيف ونتائجه، ويكمل من نفس الجهاز والمتصفح.</p>
   <p class="small muted" style="margin:14px 0 0;text-align:center">أنت المعلم؟ <a href="#/teacher">بوابة المعلم</a></p></section>`;
   loginMsg='';scrollTo(0,0);setTimeout(()=>{const u=$('lu');if(u&&innerWidth>700)u.focus()},50);
+}
+function guestNameView(){
+  const back=!((USER&&USER.kind==='anon')||store.get('nasser-guest',false));
+  app().innerHTML=`<section class="card gate"><div class="modal-head"><h2>الدخول كضيف</h2><p>اكتب اسمك ليعرفك المعلم ويُحفظ تقدّمك باسمك.</p></div>
+  <form class="form" onsubmit="event.preventDefault();enterGuest()"><div class="field"><label>اسمك الكامل</label><input type="text" id="gname" autocomplete="name" placeholder="الاسم واسم العائلة" value="${esc((USER&&USER.name)||store.get('nasser-guest-name',''))}"></div>
+  <button class="btn primary" style="width:100%" id="gbtn">متابعة</button><div class="err" id="gerr"></div></form>
+  <p class="small muted" style="margin:4px 0 0;text-align:center">يُحفظ تقدّمك ونتائجك، وتكمل من نفس الجهاز والمتصفح.</p>
+  ${back?`<p class="small" style="margin:14px 0 0;text-align:center"><a href="#" onclick="event.preventDefault();gateView(gateNext)">→ رجوع إلى تسجيل الدخول</a></p>`:''}</section>`;
+  scrollTo(0,0);setTimeout(()=>{const g=$('gname');if(g)g.focus()},50);
 }
 async function enterGuest(){const nm=(($('gname')&&$('gname').value)||'').trim().replace(/\s+/g,' ');
   if(nm.split(' ').length<2||nm.length<5){$('gerr').textContent='اكتب اسمك الكامل: الاسم واسم العائلة على الأقل.';$('gname').focus();return}
