@@ -206,7 +206,7 @@ route(/^#\/teacher\/?$/,async()=>{
     const arch=EXAMS.filter(e=>e.status==='archived');
     const stl={published:['منشور','on'],draft:['مسودة','off'],hidden:['مخفي','warn'],archived:['مؤرشف','off']};
     const item=e=>`<div class="exam-item"><div class="sp"><b>${esc(e.title)}</b> <span class="chip ${stl[e.status][1]}">${stl[e.status][0]}</span>
-      <div class="small muted">${qCount(e.count||0)} · ${e.dur/60|0} دقيقة · ${cnt[e.id]||0} محاولة · ${e.nav==='forward'?'للأمام فقط':'تنقّل حر'}</div></div>
+      <div class="small muted">${qCount(e.count||0)} · ${e.dur/60|0} دقيقة · ${attCount(cnt[e.id]||0)} · ${e.nav==='forward'?'للأمام فقط':'تنقّل حر'}</div></div>
       <a class="btn sm" href="#/teacher/results/${e.id}">النتائج (${cnt[e.id]||0})</a>
       <a class="btn sm ghost" href="#/teacher/edit/${e.id}">تعديل</a>
       ${e.status==='published'?`<button class="btn sm ghost" onclick="setExamStatus('${e.id}','hidden')">إخفاء</button><button class="btn sm ghost" onclick="copyLink('${e.id}')">نسخ الرابط</button>`:e.status==='archived'?`<button class="btn sm ghost" onclick="setExamStatus('${e.id}','hidden')">استعادة</button>`:`<button class="btn sm" onclick="setExamStatus('${e.id}','published')">نشر</button>`}
@@ -341,7 +341,7 @@ route(/^#\/teacher\/results\/([\w-]+)/,async id=>{
     const fl=[...new Set(rows.flatMap(r=>Object.keys(r.fields||{})))];
     const done=rows.filter(r=>r.status!=='active');const avg=done.length?(done.reduce((s,r)=>s+r.ok,0)/done.length).toFixed(1):'—';
     let h=`<div class="page-h"><h1>نتائج: ${esc(E.title)}</h1><a class="btn ghost" href="#/teacher">→ رجوع</a></div>
-    <div class="row" style="margin-bottom:16px"><span class="chip">${rows.length} محاولة</span><span class="chip">${done.length} مسلّمة</span><span class="chip">المتوسط ${avg} / ${S.qs.length}</span><span class="sp"></span>
+    <div class="row" style="margin-bottom:16px"><span class="chip">${attCount(rows.length)}</span><span class="chip">المسلّمة: ${done.length}</span><span class="chip">المتوسط ${avg} / ${S.qs.length}</span><span class="sp"></span>
     <button class="btn sm" onclick="exportCsv()">تنزيل CSV</button><a class="btn sm ghost" href="#/teacher/report/${id}">تقرير للطباعة</a><button class="btn sm ghost" onclick="render()">تحديث</button></div>
     <div class="tbl-wrap"><table class="tbl"><tr><th>الاسم</th>${fl.map(f=>`<th>${esc(f)}</th>`).join('')}<th>البدء</th><th>المدة</th><th>العلامة</th><th>الحالة</th><th>أرقام الأخطاء</th><th></th></tr>
     ${rows.map(r=>`<tr class="${r.status==='active'&&Date.now()<r.end?'dim':''}"><td class="r"><b>${esc(r.name)}</b>${r.acct?` <span class="chip">${r.acct}</span>`:''}</td>${fl.map(f=>`<td>${esc((r.fields||{})[f]||'')}</td>`).join('')}
@@ -367,7 +367,7 @@ route(/^#\/teacher\/report\/([\w-]+)/,async id=>{
   if(!RES||RES.E.id!==id){location.hash='#/teacher/results/'+id;return}
   const {E,rows}=RES;const done=rows.filter(r=>r.status!=='active'||Date.now()>r.end);
   app().innerHTML=`<div class="row no-print" style="margin-bottom:16px"><button class="btn primary" onclick="print()">طباعة / حفظ PDF</button><a class="btn ghost" href="#/teacher/results/${id}">→ رجوع</a></div>
-  <article class="sheet"><div class="sheet-head"><span class="an-bands" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="t"><b>تقرير نتائج: ${esc(E.title)}</b><span>${E.sec?esc(E.sec)+' · ':''}${done.length} طالبًا</span></div><div class="m">الناصر في اللغة العربية<br>المعلم ${esc(CFG.teacher)}</div></div>
+  <article class="sheet"><div class="sheet-head"><span class="an-bands" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="t"><b>تقرير نتائج: ${esc(E.title)}</b><span>${E.sec?esc(E.sec)+' · ':''}${stuCount(done.length)}</span></div><div class="m">الناصر في اللغة العربية<br>المعلم ${esc(CFG.teacher)}</div></div>
   <div class="sheet-body"><table class="tbl" style="background:#fff;color:#16203a"><tr><th>#</th><th>الاسم</th><th>العلامة</th><th>النسبة</th><th>أرقام الأخطاء</th></tr>
   ${done.sort((a,b)=>b.ok-a.ok).map((r,j)=>`<tr><td>${j+1}</td><td class="r">${esc(r.name)}</td><td>${r.ok} / ${r.total}</td><td>${pct(r.ok,r.total)}</td><td class="r small">${r.wrong.join('، ')}</td></tr>`).join('')}</table></div>
   <div class="sheet-foot"><span>الناصر في اللغة العربية · ${esc(CFG.teacher)}</span><span>${new Date().toLocaleDateString('ar-JO')}</span></div></article>`;
@@ -395,7 +395,7 @@ function drawStudents(msg){
   <div class="form"><div class="field"><label>أسماء الطلاب (اسم في كل سطر)</label><textarea id="names" placeholder="اسم الطالب الأول&#10;اسم الطالب الثاني"></textarea></div>
   <div class="row"><span>أو عدد حسابات بلا أسماء:</span><input id="cnt" type="number" min="1" max="100" style="width:110px"><button class="btn primary" id="mkBtn" onclick="createStudents()">إنشاء</button></div>
   ${msg?`<div class="ok-note">${msg}</div>`:''}</div></section>
-  <section class="card"><div class="row" style="margin-bottom:10px"><h2 class="sp" style="font-size:22px">الطلاب</h2><span class="chip">${ADM.st.length} طالب · ${act} فعّال</span></div>
+  <section class="card"><div class="row" style="margin-bottom:10px"><h2 class="sp" style="font-size:22px">الطلاب</h2><span class="chip">${stuCount(ADM.st.length)} · الفعّال: ${act}</span></div>
   <div class="tbl-wrap"><table class="tbl"><tr><th>المستخدم</th><th>الاسم</th><th>آخر دخول</th><th>أجاب</th><th>صحيح</th><th>النسبة</th><th></th></tr>`;
   for(const s of ADM.st){const t=s.total||{d:0,o:0};
     h+=`<tr class="${s.active?'':'dim'}"><td><b>${s.id}</b></td><td class="r">${esc(s.name||'')}</td><td>${fmtT(s.lastSeen)}</td><td>${t.d}</td><td>${t.o}</td><td>${pct(t.o,t.d)}</td>

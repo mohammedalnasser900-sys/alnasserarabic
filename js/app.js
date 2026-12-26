@@ -26,6 +26,8 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 const ar=n=>String(n);
 function plural(n,one,two,few,many){return n===1?one:n===2?two:(n>=3&&n<=10)?`${n} ${few}`:`${n} ${many}`}
 const qCount=n=>plural(n,'سؤال واحد','سؤالان','أسئلة','سؤالًا');
+const attCount=n=>n===0?'لا محاولات':plural(n,'محاولة واحدة','محاولتان','محاولات','محاولة');
+const stuCount=n=>n===0?'لا طلاب':plural(n,'طالب واحد','طالبان','طلاب','طالبًا');
 const lessonCount=n=>plural(n,'درس واحد','درسان','دروس','درسًا');
 function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;background:#0f1c3f;color:#fff;border:2px solid #ff6a13;box-shadow:4px 4px 0 #ff6a13;padding:10px 18px;font-weight:800;max-width:90vw';document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2600)}
 function download(name,text,type){const b=new Blob([text],{type:type||'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
